@@ -13,6 +13,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/ui.css'
 import './styles/layout.css'
+import './styles/invite.css'
 
 const queryClient = createQueryClient()
 const container = document.getElementById('root')

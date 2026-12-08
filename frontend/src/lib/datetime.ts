@@ -22,7 +22,14 @@ function zonedParts(date: Date, timeZone: string): Parts {
     minute: '2-digit',
     second: '2-digit',
   })
-  const parts: Parts = { year: 0, month: 0, day: 0, hour: 0, minute: 0, second: 0 }
+  const parts: Parts = {
+    year: 0,
+    month: 0,
+    day: 0,
+    hour: 0,
+    minute: 0,
+    second: 0,
+  }
   for (const part of formatter.formatToParts(date)) {
     if (part.type in parts) parts[part.type as keyof Parts] = Number(part.value)
   }
@@ -72,8 +79,44 @@ export function formatEventDateTime(iso: string, timeZone: string): string {
 /** Just the day, e.g. "20 March 2027", in the event's timezone. */
 export function formatEventDay(iso: string, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat(undefined, { timeZone, dateStyle: 'long' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(undefined, {
+      timeZone,
+      dateStyle: 'long',
+    }).format(new Date(iso))
   } catch {
     return iso
   }
+}
+
+/** "Saturday, 20 March 2027" in the event's timezone. */
+export function formatEventDate(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      timeZone,
+      dateStyle: 'full',
+    }).format(new Date(iso))
+  } catch {
+    return iso
+  }
+}
+
+/** "6:00 pm" in the event's timezone. */
+export function formatEventTime(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      timeZone,
+      timeStyle: 'short',
+    }).format(new Date(iso))
+  } catch {
+    return iso
+  }
+}
+
+/** "20 Nov 2026, 14:05" in the viewer's own timezone (for logs). */
+export function formatWhen(iso: string | null): string {
+  if (!iso) return '–'
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso))
 }

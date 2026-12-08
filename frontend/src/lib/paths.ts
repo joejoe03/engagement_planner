@@ -6,5 +6,9 @@ export const paths = {
   eventGuests: (eventId: string) => `/events/${encodeURIComponent(eventId)}/guests`,
   eventHouseholds: (eventId: string, householdId?: string) =>
     `/events/${encodeURIComponent(eventId)}/households${householdId ? `/${encodeURIComponent(householdId)}` : ''}`,
+  eventInvitations: (eventId: string) => `/events/${encodeURIComponent(eventId)}/invitations`,
+  eventWhatsApp: (eventId: string) => `/events/${encodeURIComponent(eventId)}/whatsapp`,
   eventTeam: (eventId: string) => `/events/${encodeURIComponent(eventId)}/team`,
+  invite: (token: string) => `/invite/${encodeURIComponent(token)}`,
+  inviteFamily: (token: string) => `/invite/${encodeURIComponent(token)}/family`,
 }

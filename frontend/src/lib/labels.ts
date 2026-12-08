@@ -1,4 +1,4 @@
-import type { Affiliation, Role, RsvpStatus, Side } from '@/api/types'
+import type { Affiliation, InvitationStatus, MessageStatus, Role, RsvpStatus, Side } from '@/api/types'
 
 /** Text shown for API enum values. Change wording here, nowhere else. */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -44,4 +44,39 @@ export const RSVP_BADGE: Record<RsvpStatus, 'success' | 'warning' | 'danger' | '
   PENDING: 'warning',
   NOT_ATTENDING: 'danger',
   CANCELLED: 'muted',
+}
+
+export const INVITATION_LABELS: Record<InvitationStatus, string> = {
+  CREATED: 'Not sent',
+  SENT: 'Sent',
+  VIEWED: 'Viewed',
+  REVOKED: 'Revoked',
+}
+export const INVITATION_STATUSES: InvitationStatus[] = ['CREATED', 'SENT', 'VIEWED', 'REVOKED']
+export const INVITATION_BADGE: Record<InvitationStatus, 'success' | 'warning' | 'danger' | 'muted' | 'primary'> = {
+  CREATED: 'muted',
+  SENT: 'warning',
+  VIEWED: 'success',
+  REVOKED: 'danger',
+}
+
+export const MESSAGE_LABELS: Record<MessageStatus, string> = {
+  QUEUED: 'Queued',
+  SENT: 'Sent',
+  DELIVERED: 'Delivered',
+  FAILED: 'Failed',
+}
+export const MESSAGE_STATUSES: MessageStatus[] = ['QUEUED', 'SENT', 'DELIVERED', 'FAILED']
+export const MESSAGE_BADGE: Record<MessageStatus, 'success' | 'warning' | 'danger' | 'muted'> = {
+  QUEUED: 'muted',
+  SENT: 'warning',
+  DELIVERED: 'success',
+  FAILED: 'danger',
+}
+
+/** Why a bulk action skipped a guest. */
+export const SKIP_REASONS: Record<string, string> = {
+  no_sender: 'no sender is set for their side (see Team)',
+  sender_not_connected: "the sender hasn't connected a WhatsApp number",
+  invitation_revoked: 'the link is revoked',
 }

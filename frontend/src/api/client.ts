@@ -16,7 +16,7 @@ export const API_BASE = '/api/v1'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const MAX_DETAIL_LENGTH = 300
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 type QueryValue = string | number | undefined
 
 interface RequestOptions {
@@ -25,6 +25,8 @@ interface RequestOptions {
   body?: unknown
   query?: Record<string, QueryValue>
   signal?: AbortSignal
+  /** Guest pages (token link, no login): nothing to protect with a CSRF token, so none is fetched. */
+  public?: boolean
 }
 
 export function readCookie(name: string): string | undefined {
@@ -104,8 +106,7 @@ function toRowErrors(value: unknown): RowError[] {
 function toApiError(status: number, body: unknown): ApiError {
   if (isPlainObject(body)) {
     const code = typeof body.code === 'string' ? body.code : 'error'
-    const detail =
-      typeof body.detail === 'string' ? body.detail.slice(0, MAX_DETAIL_LENGTH) : 'The request failed.'
+    const detail = typeof body.detail === 'string' ? body.detail.slice(0, MAX_DETAIL_LENGTH) : 'The request failed.'
     return new ApiError(status, code, detail, toFieldErrors(body.fields), toRowErrors(body.errors))
   }
   if (status >= 500) {
@@ -121,7 +122,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const isUpload = options.body instanceof FormData
   // For uploads the browser sets the Content-Type itself (it must include the boundary).
   if (options.body !== undefined && !isUpload) headers['Content-Type'] = 'application/json'
-  if (!SAFE_METHODS.has(method)) headers['X-CSRFToken'] = await ensureCsrfToken()
+  if (!SAFE_METHODS.has(method) && !options.public) headers['X-CSRFToken'] = await ensureCsrfToken()
 
   let response: Response
   try {
@@ -130,11 +131,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       headers,
       credentials: 'same-origin',
       body:
-        options.body === undefined
-          ? undefined
-          : isUpload
-            ? (options.body as FormData)
-            : JSON.stringify(options.body),
+        options.body === undefined ? undefined : isUpload ? (options.body as FormData) : JSON.stringify(options.body),
       signal: options.signal,
     })
   } catch (error) {

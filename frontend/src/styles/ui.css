@@ -605,3 +605,69 @@
 .pane-detail-card__section + .pane-detail-card__section {
   padding-top: 0;
 }
+
+/* Invitations and WhatsApp screens */
+.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.person__sub--error {
+  color: var(--color-danger-text);
+}
+
+.panes--wide-left > :first-child {
+  flex: 999 1 36rem;
+  min-width: 0;
+}
+
+.panes--wide-left > aside {
+  flex: 1 1 18rem;
+  max-width: 24rem;
+}
+
+.side-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.side-card h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.side-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.list-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.list-line + .list-line {
+  border-top: 1px solid var(--color-divider);
+}
+
+.list-line > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plain-list--bullets {
+  padding-left: var(--space-4);
+  list-style: disc;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
