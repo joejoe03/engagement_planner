@@ -17,6 +17,15 @@
   padding: var(--space-6) var(--space-5) var(--space-6);
 }
 
+.invite__hero,
+.invite__band {
+  /* A tinted band across the top of the column, with a soft rounded bottom edge. */
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) 0;
+  padding: 2.75rem var(--space-5) 1.75rem;
+  background: var(--color-hero-bg);
+  border-radius: 0 0 28px 28px;
+}
+
 .invite__hero {
   display: flex;
   flex-direction: column;
@@ -25,40 +34,45 @@
   text-align: center;
 }
 
+.invite__band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
+
+.invite__band .invite__text,
+.invite__hero .invite__text {
+  color: var(--color-hero-muted);
+}
+
 .invite__eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  color: var(--color-hero-muted);
 }
 
 .invite__title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 2.6rem;
-  line-height: 1.05;
-  color: var(--color-brand-dark);
+  font-weight: 400;
+  font-size: 3.1rem;
+  line-height: 1.1;
+  color: var(--color-heading);
   overflow-wrap: anywhere;
 }
 
+.invite__hero .invite__title,
+.invite__band .invite__title {
+  color: var(--color-hero-text);
+}
+
 .invite__title--left {
-  font-size: 2.1rem;
+  font-size: 2.5rem;
   text-align: left;
 }
 
 .invite__ornament {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
   margin-top: var(--space-2);
-  color: var(--color-accent);
-}
-
-.invite__ornament span {
-  width: 3.5rem;
-  height: 1px;
-  background: var(--color-accent);
 }
 
 .invite__greeting {
@@ -71,15 +85,17 @@
 .invite__name {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.9rem;
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 1.15;
+  color: var(--color-heading);
 }
 
 .invite__text {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #4a554f;
+  color: var(--color-text-muted);
 }
 
 .invite__details {
@@ -88,6 +104,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .invite__details > div {
@@ -104,9 +121,7 @@
 
 .invite__details dt {
   flex: 0 0 3.5rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 
@@ -123,6 +138,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .invite__card--center {
@@ -140,10 +156,8 @@
 .invite__label {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 

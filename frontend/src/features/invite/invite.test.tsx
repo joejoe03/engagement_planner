@@ -80,7 +80,10 @@ describe('Guest invitation page', () => {
     renderApp('/invite/tok')
 
     expect(await screen.findByText(/replies are now closed/)).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    // No reply buttons. The theme toggle is the only button left on the page.
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Switch to dark theme',
+    ])
   })
 
   it('says the link is not valid, without showing server details', async () => {

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { RsvpStatus } from '@/api/types'
-import { Alert, Badge } from '@/components/ui'
+import { Alert, Badge, Ornament } from '@/components/ui'
 import { formatEventDate, formatEventTime } from '@/lib/datetime'
 import { paths } from '@/lib/paths'
 import { usePageTitle } from '@/lib/usePageTitle'
@@ -36,13 +36,7 @@ export function InvitePage() {
       <header className="invite__hero">
         <div className="invite__eyebrow">You are invited to</div>
         <h1 className="invite__title">{event.name}</h1>
-        <div className="invite__ornament" aria-hidden="true">
-          <span />
-          <svg width="10" height="10" viewBox="0 0 10 10">
-            <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="currentColor" />
-          </svg>
-          <span />
-        </div>
+        <Ornament className="invite__ornament" />
       </header>
 
       <section className="invite__greeting">

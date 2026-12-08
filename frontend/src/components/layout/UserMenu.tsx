@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { logout } from '@/api/auth'
 import { isNotAuthenticated } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
-import { Button } from '@/components/ui'
+import { Button, ThemeToggle } from '@/components/ui'
 import { useMe } from '@/features/auth/useMe'
 import { paths } from '@/lib/paths'
 
@@ -30,6 +30,7 @@ export function UserMenu() {
 
   return (
     <div className="user-menu">
+      <ThemeToggle />
       <span>{user.full_name || user.username}</span>
       <Button size="small" onClick={() => signOut.mutate()} loading={signOut.isPending}>
         Sign out

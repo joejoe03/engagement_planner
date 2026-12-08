@@ -43,7 +43,8 @@ src/
 
 ## Changing the design
 
-- **Colours, fonts, spacing, radii:** edit `src/styles/tokens.css` only. Dark mode lives there too.
+- **Colours, fonts, spacing, radii:** edit `src/styles/tokens.css` only. The light and dark themes both live there (the dark values appear twice, once for the system setting and once for the toggle: change both). Fonts are Instrument Serif (headings) and Albert Sans (text), self-hosted through `@fontsource` packages imported in `main.tsx`. Instrument Serif has one weight, so never set bold on it.
+- **Light / dark toggle:** `components/ui/ThemeToggle.tsx` and `lib/theme.ts`. The choice is saved in `localStorage` under `theme`, and `public/theme-init.js` applies it before the page paints (it is a separate file so the strict CSP needs no inline script). With no saved choice the system setting is followed. Printing always uses the light theme.
 - **Look of a component:** edit its block in `src/styles/ui.css` or `layout.css`.
 - **Wording of roles/sides:** `src/lib/labels.ts`.
 - **URLs:** `src/lib/paths.ts`. **Routes:** `src/app/App.tsx`.
@@ -57,7 +58,7 @@ src/
 
 ## Security design
 
-- **Auth:** the Django session cookie (`HttpOnly`, set by the server). The frontend never sees, stores or sends a token. Nothing is kept in `localStorage`/`sessionStorage`.
+- **Auth:** the Django session cookie (`HttpOnly`, set by the server). The frontend never sees, stores or sends a token. Nothing sensitive is kept in `localStorage`/`sessionStorage`: the only thing stored is the light/dark theme choice.
 - **CSRF:** every POST/PATCH/DELETE sends Django's token in `X-CSRFToken` (`api/client.ts`).
 - **XSS:** all data is rendered as React text. `dangerouslySetInnerHTML`, `eval` and friends are banned by ESLint. Error bodies from the server are reduced to plain strings; non-JSON bodies (e.g. a debug page) are never shown.
 - **Open redirects:** `?next=` after login goes through `safeNextPath` (in-app paths only).

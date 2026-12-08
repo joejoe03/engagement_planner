@@ -24,7 +24,7 @@ export function FamilyPage() {
 
   return (
     <>
-      <div className="stack">
+      <div className="invite__band">
         <Link className="invite__back" to={paths.invite(token)}>
           ‹ Back to my invitation
         </Link>

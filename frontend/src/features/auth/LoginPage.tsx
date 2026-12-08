@@ -4,7 +4,7 @@ import { Navigate, useSearchParams } from 'react-router-dom'
 import { getMe, login } from '@/api/auth'
 import { errorMessage, isApiError } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
-import { Alert, Button, TextField } from '@/components/ui'
+import { Alert, Button, Ornament, TextField, ThemeToggle } from '@/components/ui'
 import { safeNextPath } from '@/lib/safeRedirect'
 import { usePageTitle } from '@/lib/usePageTitle'
 import { useMe } from './useMe'
@@ -41,15 +41,11 @@ export function LoginPage() {
 
   return (
     <main className="auth-page">
+      <ThemeToggle floating />
       <section className="auth-hero">
         <div className="auth-hero__eyebrow">Wedding management</div>
         <div>
-          <div className="auth-hero__ornament" aria-hidden="true">
-            <span className="auth-hero__ornament-line" />
-            <svg width="10" height="10" viewBox="0 0 10 10">
-              <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="#C9A45C" />
-            </svg>
-          </div>
+          <Ornament className="auth-hero__ornament" sides="start" />
           <h1 className="auth-hero__title">Engagement Planner</h1>
           <p className="auth-hero__text">Guests, invitations, seating and messages, all in one place.</p>
         </div>
@@ -61,8 +57,7 @@ export function LoginPage() {
           <div>
             <h2 className="auth-form__title">Admin sign in</h2>
             <p className="auth-form__subtitle">
-              For the couple and their planners. Guests don&apos;t need an account: they use their own
-              invitation link.
+              For the couple and their planners. Guests don&apos;t need an account: they use their own invitation link.
             </p>
           </div>
           {error && !usernameError && !passwordError && <Alert>{errorMessage(error)}</Alert>}

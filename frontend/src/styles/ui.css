@@ -45,12 +45,12 @@
 
 .btn--danger {
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-danger-contrast);
 }
 
 .btn--danger:hover:not(:disabled) {
   background: var(--color-danger-hover);
-  color: #fff;
+  color: var(--color-danger-contrast);
 }
 
 .btn--ghost {
@@ -198,8 +198,8 @@
 
 .badge--primary {
   background: var(--color-primary-soft);
-  color: var(--color-primary);
-  box-shadow: inset 0 0 0 1px #cfe0d8;
+  color: var(--color-primary-soft-text);
+  box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
 .badge--danger {
@@ -286,7 +286,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
+  background: var(--color-backdrop);
 }
 
 .dialog__body {
@@ -352,13 +352,13 @@
 }
 
 .avatar--green {
-  background: #e3ede8;
-  color: var(--color-brand-dark);
+  background: var(--color-primary-soft);
+  color: var(--color-heading);
 }
 
 .avatar--sand {
-  background: #f3e9d2;
-  color: #6b4a12;
+  background: var(--color-peach-soft);
+  color: var(--color-peach);
 }
 
 /* Stat tiles */
@@ -383,8 +383,10 @@
 
 .stat__value {
   margin-top: 2px;
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 400;
+  line-height: 1.15;
 }
 
 .stat__value--success {
@@ -425,10 +427,8 @@
 }
 
 .table th {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .person {
@@ -519,10 +519,8 @@
 
 .section-title {
   margin-bottom: var(--space-3);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 

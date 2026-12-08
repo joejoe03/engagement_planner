@@ -1,50 +1,75 @@
 /*
  * DESIGN TOKENS - the only place colours, spacing, radii and fonts are defined.
- * Values come from the design canvas ("Wedding Platform Design").
+ * Values come from the design canvas ("Wedding Platform Design"): sea-glass teal with a
+ * touch of apricot, in a light and a dark theme.
  * When the design changes, start here: every other stylesheet uses these variables.
+ *
+ * Themes: light is the default. Dark applies when the person chose it (the toggle sets
+ * data-theme="dark" on <html>) or, with no choice made, when their system prefers dark.
+ * The dark values appear twice below because plain CSS cannot share one block between a
+ * media query and an attribute selector: change both together.
+ * Screens only: printing (the seating plan) always uses the light theme.
  */
 :root {
   color-scheme: light;
 
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Albert Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Instrument Serif has a single weight (400): never ask for bold in this font. */
+  --font-display: 'Instrument Serif', Georgia, serif;
 
   /* Surfaces and text */
-  --color-bg: #f6f3ec;
-  --color-bg-soft: #fbf8f3;
-  --color-surface: #ffffff;
-  --color-surface-muted: #ecece9;
-  --color-border: #e4dfd3;
-  --color-border-strong: #b9c3bd;
-  --color-control-border: #cfc8b8;
-  --color-divider: #efeadf;
-  --color-text: #1f2a26;
-  --color-text-muted: #5b6660;
+  --color-bg: #f4fafa;
+  --color-bg-soft: #f7fcfb;
+  --color-surface: #fff;
+  --color-surface-muted: #e6eeee;
+  --color-border: #d3e8e7;
+  --color-border-strong: #6f9498;
+  --color-control-border: #6f9498;
+  --color-divider: #e3f1f0;
+  --color-text: #17383d;
+  --color-text-muted: #4f6b70;
+  --color-heading: #12363b;
 
-  /* Brand: deep green with a gold accent */
-  --color-brand-dark: #1e3a32;
-  --color-primary: #2f5d50;
-  --color-primary-hover: #1e3a32;
-  --color-primary-contrast: #ffffff;
-  --color-primary-soft: #f1f6f3;
-  --color-accent: #c9a45c;
+  /* Brand: sea-glass teal, with apricot for ornaments */
+  --color-primary: #0b6e78;
+  --color-primary-hover: #095a63;
+  --color-primary-contrast: #fff;
+  --color-primary-soft: #ddf1ef;
+  --color-primary-soft-text: #0b5f68;
+  --color-accent: #f4a582;
 
-  /* Dark sidebar / hero panel */
-  --color-sidebar-bg: #1e3a32;
-  --color-sidebar-text: #c9d6cf;
-  --color-sidebar-active: rgb(255 255 255 / 14%);
+  /* Light tinted panels: the sign-in and invitation headers */
+  --color-hero-bg: #ddf1ef;
+  --color-hero-text: #12363b;
+  --color-hero-muted: #3e5d62;
+  --color-sprig-stem: #4e9a94;
+  --color-sprig-leaf: #8ccbc4;
+
+  /* Side menu and top bar */
+  --color-sidebar-bg: #fff;
+  --color-sidebar-text: #3e5d62;
+  --color-sidebar-active-bg: #ddf1ef;
+  --color-sidebar-active-text: #0b5f68;
 
   /* Status */
-  --color-danger: #b8453a;
-  --color-danger-hover: #8c2f25;
-  --color-danger-text: #8c2f25;
-  --color-danger-soft: #f6e1de;
-  --color-success: #1e5a42;
-  --color-success-soft: #e0f0e8;
-  --color-warning: #7a5210;
-  --color-warning-soft: #fbf0d9;
+  --color-danger: #c0283f;
+  --color-danger-hover: #a31f34;
+  --color-danger-contrast: #fff;
+  --color-danger-text: #a31f34;
+  --color-danger-soft: #fde3e7;
+  --color-success: #1b6a2d;
+  --color-success-soft: #e2f4dc;
+  --color-warning: #764700;
+  --color-warning-soft: #fff0cb;
+  --color-info: #1e4f8f;
+  --color-info-soft: #e1eefb;
+  --color-peach: #7a3a12;
+  --color-peach-soft: #fde5d6;
+  --color-bar-warning: #e6a22b;
+  --color-bar-muted: #8fa3a6;
 
   --color-focus: #2563eb;
+  --color-backdrop: rgb(10 30 33 / 50%);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -54,21 +79,135 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --radius-sm: 10px;
-  --radius-md: 12px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
   --radius-lg: 16px;
 
-  --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgb(31 42 38 / 16%);
+  --shadow-sm: 0 1px 2px rgb(18 54 59 / 5%), 0 6px 20px rgb(18 54 59 / 6%);
+  --shadow-md: 0 8px 24px rgb(18 54 59 / 16%);
 
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1rem;
-  --text-xl: 1.75rem;
+  --text-xl: 2.125rem;
 
   --control-height: 2.75rem; /* 44px: comfortable touch target */
   --input-height: 3rem; /* 48px */
 
   --sidebar-width: 14.5rem;
   --content-max-width: 72rem;
+}
+
+/* Dark theme, chosen by the system setting (unless the person picked light) */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --color-bg: #0d1b1e;
+    --color-bg-soft: #0e1d20;
+    --color-surface: #14272b;
+    --color-surface-muted: #25393d;
+    --color-border: #28444a;
+    --color-border-strong: #5f8a8f;
+    --color-control-border: #5f8a8f;
+    --color-divider: #1e353a;
+    --color-text: #dcebea;
+    --color-text-muted: #9db8bb;
+    --color-heading: #e8f3f2;
+
+    --color-primary: #46c4cf;
+    --color-primary-hover: #6ad3dc;
+    --color-primary-contrast: #04262a;
+    --color-primary-soft: #1c3c42;
+    --color-primary-soft-text: #46c4cf;
+
+    --color-hero-bg: #1c3c42;
+    --color-hero-text: #e8f3f2;
+    --color-hero-muted: #b4ccce;
+    --color-sprig-stem: #5fb7b0;
+    --color-sprig-leaf: #3e8f8a;
+
+    --color-sidebar-bg: #14272b;
+    --color-sidebar-text: #b4ccce;
+    --color-sidebar-active-bg: #1c3c42;
+    --color-sidebar-active-text: #46c4cf;
+
+    --color-danger: #e0657a;
+    --color-danger-hover: #eb8294;
+    --color-danger-contrast: #2a0a10;
+    --color-danger-text: #ffa3b1;
+    --color-danger-soft: #3e1a22;
+    --color-success: #8ee0a6;
+    --color-success-soft: #17382a;
+    --color-warning: #f2cd7a;
+    --color-warning-soft: #3a2e0e;
+    --color-info: #9cc4f5;
+    --color-info-soft: #1b3556;
+    --color-peach: #ffc7a8;
+    --color-peach-soft: #4a2a18;
+    --color-bar-muted: #7c9ca0;
+
+    --color-focus: #8db4ff;
+    --color-backdrop: rgb(0 0 0 / 65%);
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 25%);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 55%);
+  }
+}
+
+/* Dark theme, chosen with the toggle */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-bg: #0d1b1e;
+    --color-bg-soft: #0e1d20;
+    --color-surface: #14272b;
+    --color-surface-muted: #25393d;
+    --color-border: #28444a;
+    --color-border-strong: #5f8a8f;
+    --color-control-border: #5f8a8f;
+    --color-divider: #1e353a;
+    --color-text: #dcebea;
+    --color-text-muted: #9db8bb;
+    --color-heading: #e8f3f2;
+
+    --color-primary: #46c4cf;
+    --color-primary-hover: #6ad3dc;
+    --color-primary-contrast: #04262a;
+    --color-primary-soft: #1c3c42;
+    --color-primary-soft-text: #46c4cf;
+
+    --color-hero-bg: #1c3c42;
+    --color-hero-text: #e8f3f2;
+    --color-hero-muted: #b4ccce;
+    --color-sprig-stem: #5fb7b0;
+    --color-sprig-leaf: #3e8f8a;
+
+    --color-sidebar-bg: #14272b;
+    --color-sidebar-text: #b4ccce;
+    --color-sidebar-active-bg: #1c3c42;
+    --color-sidebar-active-text: #46c4cf;
+
+    --color-danger: #e0657a;
+    --color-danger-hover: #eb8294;
+    --color-danger-contrast: #2a0a10;
+    --color-danger-text: #ffa3b1;
+    --color-danger-soft: #3e1a22;
+    --color-success: #8ee0a6;
+    --color-success-soft: #17382a;
+    --color-warning: #f2cd7a;
+    --color-warning-soft: #3a2e0e;
+    --color-info: #9cc4f5;
+    --color-info-soft: #1b3556;
+    --color-peach: #ffc7a8;
+    --color-peach-soft: #4a2a18;
+    --color-bar-muted: #7c9ca0;
+
+    --color-focus: #8db4ff;
+    --color-backdrop: rgb(0 0 0 / 65%);
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 25%);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 55%);
+  }
 }
