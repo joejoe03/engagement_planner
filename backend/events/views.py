@@ -8,8 +8,9 @@ from rest_framework.response import Response
 
 from .exceptions import LastOwner
 from .models import Event, EventMember
-from .permissions import EventScopedMixin, IsOwnerOrReadOnly
+from .permissions import IsOwnerOrReadOnly
 from .serializers import EventSerializer, MemberSerializer
+from .viewsets import EventScopedModelViewSet
 
 
 class EventViewSet(viewsets.ModelViewSet):
@@ -40,23 +41,17 @@ class EventViewSet(viewsets.ModelViewSet):
         EventMember.objects.create(user=self.request.user, event=event, role=EventMember.Role.OWNER)
 
 
-class MemberViewSet(EventScopedMixin, viewsets.ModelViewSet):
+class MemberViewSet(EventScopedModelViewSet):
     """/events/{event_id}/members/ - any member can read, only an Owner can change."""
 
     serializer_class = MemberSerializer
     write_role = EventMember.Role.OWNER
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         # Filtering by the event in the URL means a member id from another event is a 404.
         return EventMember.objects.filter(event_id=self.kwargs["event_id"]).select_related("user").order_by(
             "user__username"
         )
-
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context["event"] = self.event
-        return context
 
     def _would_remove_last_owner(self, member, new_role=None):
         """True if `member` is an owner and is the only one, and is being demoted or removed."""

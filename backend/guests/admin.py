@@ -18,5 +18,5 @@ class HouseholdAdmin(admin.ModelAdmin):
 @admin.register(Guest)
 class GuestAdmin(admin.ModelAdmin):
     list_display = ("name", "event", "household", "category", "phone", "rsvp_status")
-    list_filter = ("event", "rsvp_status", "category")
+    list_filter = ("event", "affiliation", "rsvp_status", "category")
     search_fields = ("name", "phone")

@@ -159,6 +159,5 @@ REST_FRAMEWORK = {
     # Every error becomes {"code", "detail", "fields"?}.
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
     # Lists return {"count", "next", "previous", "results"}.
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 50,
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
 }
