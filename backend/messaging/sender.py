@@ -16,6 +16,7 @@ from datetime import timedelta
 from django.db import connection, transaction
 from django.utils import timezone
 
+from audit.services import record
 from invitations.models import Invitation
 
 from . import crypto, wasender
@@ -76,6 +77,12 @@ def _send_next(session_id, cooldowns) -> bool:
 def _fail(message, reason):
     message.status = WhatsAppMessage.Status.FAILED
     message.last_error = reason[:MAX_ERROR]
+    record(
+        message.event_id,
+        "whatsapp.failed",
+        target_label=message.invitation.guest.name,
+        detail=f"Message failed: {message.last_error}",
+    )
 
 
 def _deliver(message, cooldowns):

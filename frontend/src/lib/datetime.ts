@@ -120,3 +120,21 @@ export function formatWhen(iso: string | null): string {
     timeStyle: 'short',
   }).format(new Date(iso))
 }
+
+/** "2 minutes ago", "yesterday". Older than a week falls back to the date. */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const seconds = Math.round((new Date(iso).getTime() - now.getTime()) / 1000)
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['minute', 60],
+    ['hour', 3600],
+    ['day', 86400],
+  ]
+  if (Math.abs(seconds) < 60) return rtf.format(0, 'second')
+  if (Math.abs(seconds) >= 7 * 86400) return formatWhen(iso)
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const [unit, size] = steps[i] as [Intl.RelativeTimeFormatUnit, number]
+    if (Math.abs(seconds) >= size) return rtf.format(Math.trunc(seconds / size), unit)
+  }
+  return formatWhen(iso)
+}

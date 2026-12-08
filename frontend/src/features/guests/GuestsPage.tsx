@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getDashboard } from '@/api/dashboard'
 import { errorMessage } from '@/api/errors'
 import { deleteGuest, exportGuestsUrl, listGuests, type GuestFilters } from '@/api/guests'
 import { queryKeys } from '@/api/queryKeys'
@@ -57,16 +58,14 @@ export function GuestsPage() {
   const categoryName = new Map(categories.data?.map((c) => [c.id, c.name]))
   const householdName = new Map(households.data?.map((h) => [h.id, h.name]))
 
-  // One tiny request per status: only the "count" in the answer is used.
-  const countOf = (status: RsvpStatus | '') => ({
-    queryKey: queryKeys.guestCount(event.id, status),
-    queryFn: () => listGuests(event.id, { rsvp_status: status }, 1, 1),
-    select: (data: { count: number }) => data.count,
+  // The dashboard endpoint has every count in one answer. Its key sits under "guests", so any
+  // change to the guest list refreshes these tiles too.
+  const stats = useQuery({
+    queryKey: queryKeys.guestStats(event.id),
+    queryFn: () => getDashboard(event.id),
+    select: (data) => data.guests,
   })
-  const [invited, pending, attending, declined, cancelled] = useQueries({
-    queries: ['', 'PENDING', 'ATTENDING', 'NOT_ATTENDING', 'CANCELLED'].map((s) => countOf(s as RsvpStatus | '')),
-  })
-  const stat = (query?: { data?: number }) => query?.data ?? '–'
+  const stat = (value?: number) => value ?? '–'
 
   const remove = useMutation({
     mutationFn: (guest: Guest) => deleteGuest(event.id, guest.id),
@@ -110,11 +109,11 @@ export function GuestsPage() {
       />
 
       <div className="stats">
-        <StatTile label="Invited" value={stat(invited)} />
-        <StatTile label="Attending" value={stat(attending)} tone="success" />
-        <StatTile label="Pending" value={stat(pending)} tone="warning" />
-        <StatTile label="Declined" value={stat(declined)} tone="danger" />
-        <StatTile label="Cancelled" value={stat(cancelled)} tone="muted" />
+        <StatTile label="Invited" value={stat(stats.data?.total)} />
+        <StatTile label="Attending" value={stat(stats.data?.attending)} tone="success" />
+        <StatTile label="Pending" value={stat(stats.data?.pending)} tone="warning" />
+        <StatTile label="Declined" value={stat(stats.data?.not_attending)} tone="danger" />
+        <StatTile label="Cancelled" value={stat(stats.data?.cancelled)} tone="muted" />
       </div>
 
       <div className="filters">

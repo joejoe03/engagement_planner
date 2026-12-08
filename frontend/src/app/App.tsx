@@ -3,6 +3,9 @@ import { HomeLayout } from '@/components/layout/HomeLayout'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { EventLayout } from '@/features/events/EventLayout'
+import { AuditPage } from '@/features/audit/AuditPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { SeatingPage } from '@/features/seating/SeatingPage'
 import { EventOverviewPage } from '@/features/events/EventOverviewPage'
 import { EventsPage } from '@/features/events/EventsPage'
 import { GuestsPage } from '@/features/guests/GuestsPage'
@@ -34,9 +37,12 @@ export function App() {
         </Route>
         {/* Event pages bring their own sidebar, so no top bar here. */}
         <Route path="events/:eventId" element={<EventLayout />}>
-          <Route index element={<EventOverviewPage />} />
+          <Route index element={<DashboardPage />} />
+          <Route path="settings" element={<EventOverviewPage />} />
           <Route path="guests" element={<GuestsPage />} />
           <Route path="households/:householdId?" element={<HouseholdsPage />} />
+          <Route path="seating" element={<SeatingPage />} />
+          <Route path="audit" element={<AuditPage />} />
           <Route path="invitations" element={<InvitationsPage />} />
           <Route path="whatsapp" element={<WhatsAppPage />} />
           <Route path="team" element={<TeamPage />} />

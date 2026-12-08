@@ -7,6 +7,7 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from audit.services import record
 from events.permissions import EventScopedMixin
 
 from .exceptions import InvitationRevoked
@@ -53,6 +54,9 @@ class InvitationGenerateView(EventScopedMixin, APIView):
 
     def post(self, request, event_id):
         created, no_sender = create_missing_invitations(self.event)
+        if created:
+            record(self.event, "invitation.created", actor=request.user, target_label=f"{created} guest{'s' if created != 1 else ''}",
+                   detail=f"Created {created} invitation link{'s' if created != 1 else ''}")
         return Response(
             {
                 "created": created,
@@ -89,6 +93,8 @@ class InvitationRegenerateView(InvitationDetailMixin, APIView):
         invitation = self.get_invitation(pk)
         invitation.rotate_token()
         invitation.save(update_fields=["token_version", "token_hash", "status", "sent_at", "viewed_at"])
+        record(self.event, "invitation.regenerated", actor=request.user, target_label=invitation.guest.name,
+               detail="Link regenerated. The old link no longer works.")
         return Response(InvitationSerializer(invitation).data)
 
 
@@ -99,4 +105,6 @@ class InvitationRevokeView(InvitationDetailMixin, APIView):
         invitation = self.get_invitation(pk)
         invitation.status = Invitation.Status.REVOKED
         invitation.save(update_fields=["status"])
+        record(self.event, "invitation.revoked", actor=request.user, target_label=invitation.guest.name,
+               detail="Link revoked. It stops working straight away.")
         return Response(InvitationSerializer(invitation).data)

@@ -3,6 +3,8 @@ import uuid
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 
 from guests.models import Guest
 
@@ -13,6 +15,8 @@ class SeatingTable(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey("events.Event", on_delete=models.CASCADE, related_name="seating_tables")
     name = models.CharField(max_length=100)
+    # Who sits here, in words: "Bride's family", "Colleagues". Only for the planners.
+    label = models.CharField(max_length=100, blank=True)
     capacity = models.PositiveSmallIntegerField()
 
     class Meta:
@@ -44,6 +48,17 @@ class SeatingPlan(models.Model):
         related_name="approved_plans",
     )
     approved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        constraints = [
+            # One final plan: approving a second one means reopening the first.
+            models.UniqueConstraint(
+                fields=["event"],
+                condition=Q(status="APPROVED"),
+                name="one_approved_plan_per_event",
+            ),
+        ]
 
     def __str__(self):
         return self.name

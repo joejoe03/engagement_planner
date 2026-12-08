@@ -23,5 +23,13 @@ export const queryKeys = {
   messageSummary: (eventId: string) => ['events', eventId, 'messages', 'summary'] as const,
   whatsappSession: ['whatsapp-session'] as const,
   publicInvite: (token: string) => ['invite', token] as const,
-  guestCount: (eventId: string, status: string) => ['events', eventId, 'guests', 'count', status] as const,
+  dashboard: (eventId: string) => ['events', eventId, 'dashboard'] as const,
+  audit: (eventId: string) => ['events', eventId, 'audit'] as const,
+  auditList: (eventId: string, filters: object, page: number) =>
+    ['events', eventId, 'audit', 'list', filters, page] as const,
+  seating: (eventId: string) => ['events', eventId, 'seating'] as const,
+  seatingTables: (eventId: string) => ['events', eventId, 'seating', 'tables'] as const,
+  seatingPlans: (eventId: string) => ['events', eventId, 'seating', 'plans'] as const,
+  seatingBoard: (eventId: string, planId: string) => ['events', eventId, 'seating', 'board', planId] as const,
+  guestStats: (eventId: string) => ['events', eventId, 'guests', 'stats'] as const,
 }

@@ -6,6 +6,8 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from audit.services import record
+
 from .exceptions import LastOwner
 from .models import Event, EventMember
 from .permissions import IsOwnerOrReadOnly
@@ -41,6 +43,16 @@ class EventViewSet(viewsets.ModelViewSet):
         EventMember.objects.create(user=self.request.user, event=event, role=EventMember.Role.OWNER)
 
 
+    def perform_update(self, serializer):
+        before = {f: getattr(serializer.instance, f) for f in ("name", "starts_at", "venue", "timezone")}
+        event = serializer.save()
+        labels = {"name": "name", "starts_at": "date and time", "venue": "venue", "timezone": "timezone"}
+        changed = [labels[f] for f, old in before.items() if getattr(event, f) != old]
+        if changed:
+            record(event, "team.event_updated", actor=self.request.user, target_label=event.name,
+                   detail=f"Changed: {', '.join(changed)}")
+
+
 class MemberViewSet(EventScopedModelViewSet):
     """/events/{event_id}/members/ - any member can read, only an Owner can change."""
 
@@ -52,6 +64,24 @@ class MemberViewSet(EventScopedModelViewSet):
         return EventMember.objects.filter(event_id=self.kwargs["event_id"]).select_related("user").order_by(
             "user__username"
         )
+
+    @staticmethod
+    def _who(member):
+        return member.user.full_name or member.user.username
+
+    def perform_create(self, serializer):
+        member = serializer.save()
+        record(self.event, "team.member_added", actor=self.request.user, target_label=self._who(member),
+               detail=f"Added as {member.get_role_display()}")
+
+    def perform_update(self, serializer):
+        fields = {"role": "role", "sends_for": "sends invitations for", "is_default_sender": "default sender"}
+        before = {f: getattr(serializer.instance, f) for f in fields}
+        member = serializer.save()
+        changed = [label for f, label in fields.items() if getattr(member, f) != before[f]]
+        if changed:
+            record(self.event, "team.member_updated", actor=self.request.user, target_label=self._who(member),
+                   detail=f"Changed: {', '.join(changed)}")
 
     def _would_remove_last_owner(self, member, new_role=None):
         """True if `member` is an owner and is the only one, and is being demoted or removed."""
@@ -78,5 +108,7 @@ class MemberViewSet(EventScopedModelViewSet):
         member = self.get_object()
         if self._would_remove_last_owner(member):
             raise LastOwner()
+        who = self._who(member)
         member.delete()
+        record(self.event, "team.member_removed", actor=request.user, target_label=who)
         return Response(status=status.HTTP_204_NO_CONTENT)

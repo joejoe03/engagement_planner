@@ -14,6 +14,7 @@ import './styles/base.css'
 import './styles/ui.css'
 import './styles/layout.css'
 import './styles/invite.css'
+import './styles/seating.css'
 
 const queryClient = createQueryClient()
 const container = document.getElementById('root')

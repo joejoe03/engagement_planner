@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from audit.services import record
 from events.permissions import EventScopedMixin
 from invitations.exceptions import InvitationRevoked
 from invitations.models import Invitation
@@ -49,6 +50,8 @@ class MessageListView(EventScopedMixin, ListAPIView):
         except Invitation.DoesNotExist:
             raise Http404
         message = queue_message(invitation)
+        record(self.event, "whatsapp.queued", actor=request.user, target_label=invitation.guest.name,
+               detail="Invitation queued again" if message.resend_of_id else "Invitation queued")
         return Response(MessageSerializer(message).data, status=201)
 
 
@@ -57,6 +60,9 @@ class MessageSendUnsentView(EventScopedMixin, APIView):
 
     def post(self, request, event_id):
         queued, skipped = queue_unsent(self.event)
+        if queued:
+            record(self.event, "whatsapp.queued", actor=request.user, target_label=f"{queued} guest{'s' if queued != 1 else ''}",
+                   detail=f"Queued {queued} invitation{'s' if queued != 1 else ''} for WhatsApp")
         return Response({"queued": queued, "skipped": skipped}, status=201 if queued else 200)
 
 
@@ -82,6 +88,9 @@ class MessageRetryFailedView(EventScopedMixin, APIView):
                 )
             except AlreadyQueued:
                 pass
+        if queued:
+            record(self.event, "whatsapp.queued", actor=request.user, target_label=f"{queued} guest{'s' if queued != 1 else ''}",
+                   detail=f"Queued {queued} failed message{'s' if queued != 1 else ''} again")
         return Response({"queued": queued, "skipped": skipped}, status=201 if queued else 200)
 
 

@@ -36,24 +36,21 @@ const DANIEL: Guest = {
   rsvp_status: 'PENDING',
 }
 
-const query = (call: RecordedCall) => new URL(call.url, 'http://x').searchParams
-
 /** Answers every request the Guests page makes. `extra` goes first so a test can override. */
 function stubGuestsApi(extra: Array<[string | RegExp, (call: RecordedCall) => Response]> = [], role = 'OWNER') {
   return stubApi([
     ...extra,
     ['GET /api/v1/auth/me/', () => json(ME)],
-    ['GET /api/v1/events/e1/guests/', (call) => {
-      const params = query(call)
-      if (params.get('page_size') === '1') {
-        const counts: Record<string, number> = { '': 142, PENDING: 41, ATTENDING: 87, NOT_ATTENDING: 11, CANCELLED: 3 }
-        return json(page([], counts[params.get('rsvp_status') ?? ''] ?? 0))
-      }
-      return json(page([SARAH, DANIEL], 142))
-    }],
+    [
+      'GET /api/v1/events/e1/dashboard/',
+      () => json({ guests: { total: 142, children: 9, attending: 87, pending: 41, not_attending: 11, cancelled: 3 } }),
+    ],
+    ['GET /api/v1/events/e1/guests/', () => json(page([SARAH, DANIEL], 142))],
     ['GET /api/v1/events/e1/categories/', () => json(page([{ id: 'c1', name: 'Family' }]))],
-    ['GET /api/v1/events/e1/households/', () =>
-      json(page([{ id: 'h1', name: 'Haddad family', representative_id: 'g1', member_count: 2 }]))],
+    [
+      'GET /api/v1/events/e1/households/',
+      () => json(page([{ id: 'h1', name: 'Haddad family', representative_id: 'g1', member_count: 2 }])),
+    ],
     ['GET /api/v1/events/e1/', () => json({ ...EVENT, role })],
   ])
 }
@@ -79,12 +76,14 @@ describe('Guests page', () => {
     expect(screen.getByText('Showing 2 of 142 guests')).toBeInTheDocument()
   })
 
-  it('shows the totals from the counts', async () => {
-    stubGuestsApi()
+  it('shows the totals from the dashboard numbers, in one request', async () => {
+    const calls = stubGuestsApi()
     renderApp('/events/e1/guests')
     expect(await screen.findByText('142')).toBeInTheDocument()
     expect(screen.getByText('87')).toBeInTheDocument()
     expect(screen.getByText('41')).toBeInTheDocument()
+    expect(calls.filter((c) => c.url.includes('/dashboard/'))).toHaveLength(1)
+    expect(calls.some((c) => /[?&]page_size=1(&|$)/.test(c.url))).toBe(false)
   })
 
   it('sends the chosen filter to the API', async () => {
@@ -96,7 +95,11 @@ describe('Guests page', () => {
     await user.selectOptions(screen.getByLabelText('RSVP status'), 'ATTENDING')
 
     await waitFor(() =>
-      expect(calls.some((c) => c.url.includes('rsvp_status=ATTENDING') && c.url.includes('page=1') && !c.url.includes('page_size=1'))).toBe(true),
+      expect(
+        calls.some(
+          (c) => c.url.includes('rsvp_status=ATTENDING') && c.url.includes('page=1') && !c.url.includes('page_size=1'),
+        ),
+      ).toBe(true),
     )
   })
 
@@ -132,7 +135,11 @@ describe('Guests page', () => {
         'POST /api/v1/events/e1/guests/',
         () =>
           json(
-            { code: 'validation_error', detail: 'Invalid input.', fields: { phone: ['This phone number is already used in this event.'] } },
+            {
+              code: 'validation_error',
+              detail: 'Invalid input.',
+              fields: { phone: ['This phone number is already used in this event.'] },
+            },
             400,
           ),
       ],
@@ -205,7 +212,9 @@ describe('CSV import', () => {
 
     await user.upload(within(dialog).getByLabelText('CSV file'), csv('name,phone\nA,\n'))
 
-    expect(await within(dialog).findByText('A phone number is required for guests aged 18 or over.')).toBeInTheDocument()
+    expect(
+      await within(dialog).findByText('A phone number is required for guests aged 18 or over.'),
+    ).toBeInTheDocument()
     expect(within(dialog).getByText('3')).toBeInTheDocument() // the row number
     expect(within(dialog).getByRole('button', { name: /^Import/ })).toBeDisabled()
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1) // only the dry run
@@ -228,10 +237,7 @@ describe('CSV import', () => {
     expect(await within(dialog).findByText('Imported 2 guests.')).toBeInTheDocument()
 
     const posts = calls.filter((c) => c.method === 'POST').map((c) => c.url)
-    expect(posts).toEqual([
-      '/api/v1/events/e1/guests/import/?dry_run=true',
-      '/api/v1/events/e1/guests/import/',
-    ])
+    expect(posts).toEqual(['/api/v1/events/e1/guests/import/?dry_run=true', '/api/v1/events/e1/guests/import/'])
     const upload = calls.find((c) => c.method === 'POST')!.body as FormData
     expect(upload.get('file')).toBeInstanceOf(File)
   })

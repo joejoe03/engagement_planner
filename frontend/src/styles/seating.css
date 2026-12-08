@@ -1,0 +1,318 @@
+/* Dashboard, seating plan and audit-log additions. Colours and sizes come from tokens.css. */
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.big-number {
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--color-brand-dark);
+}
+
+.big-number .muted {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* RSVP progress bar */
+.progress {
+  display: flex;
+  height: 1rem;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+}
+
+.progress__seg {
+  flex-basis: 0;
+  flex-shrink: 1;
+}
+
+.progress__seg--attending {
+  background: var(--color-primary);
+}
+.progress__seg--pending {
+  background: #d9a441;
+}
+.progress__seg--not_attending {
+  background: var(--color-danger);
+}
+.progress__seg--cancelled {
+  background: #8a918d;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  color: #4a554f;
+}
+
+.legend__n--attending {
+  color: var(--color-success);
+}
+.legend__n--pending {
+  color: var(--color-warning);
+}
+.legend__n--not_attending {
+  color: var(--color-danger-text);
+}
+.legend__n--cancelled {
+  color: #4f5652;
+}
+
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.side-row__label {
+  flex: 0 0 6rem;
+}
+
+.side-row__count {
+  flex: 0 0 5rem;
+  text-align: right;
+}
+
+.meter {
+  flex: 1;
+  width: 100%;
+  height: 0.625rem;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.meter::-webkit-progress-bar {
+  background: var(--color-surface-muted);
+}
+.meter::-webkit-progress-value {
+  background: var(--color-primary);
+}
+.meter::-moz-progress-bar {
+  background: var(--color-primary);
+}
+
+/* "Needs attention" rows */
+.attention {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.attention__n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.attention__n--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+.attention__n--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+/* Seating */
+.plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plan-bar select {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.seating-layout > .unseated {
+  flex: 1 1 15rem;
+  max-width: 18rem;
+}
+
+.unseated--target {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 2px;
+}
+
+.tables-grid {
+  flex: 999 1 28rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-3);
+}
+
+.tables-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
+.table-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table-card--over {
+  border: 1.5px solid #c9695c;
+}
+
+.table-card--target {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 2px;
+}
+
+.table-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.table-card__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.table-card__warning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips--column {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  padding: 0 var(--space-1) 0 0;
+  border-radius: 10px;
+  background: #eef3f0;
+  color: var(--color-brand-dark);
+  cursor: grab;
+}
+
+.chip--wide {
+  justify-content: space-between;
+  padding-right: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.chip__name {
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: inherit;
+  text-align: left;
+}
+
+.chip__name:disabled {
+  cursor: default;
+}
+
+.chip__name--selected {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.chip__remove {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Printing the seating plan (Print / PDF): just the tables. */
+@media print {
+  .sidebar,
+  .no-print,
+  .page-header .inline-controls .btn,
+  .row-actions,
+  .chip__remove {
+    display: none !important;
+  }
+
+  .event-shell {
+    display: block;
+  }
+
+  .chip {
+    background: none;
+    border: 1px solid #999;
+  }
+
+  .tables-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .table-card {
+    break-inside: avoid;
+  }
+}

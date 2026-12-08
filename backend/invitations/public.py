@@ -17,7 +17,10 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from audit.models import AuditLog
+from audit.services import record
 from guests.models import Guest
+from seating.services import release_seats
 
 from .exceptions import CannotAnswerFor, EventStarted, InvalidTransition
 from .models import Invitation, RsvpResponse
@@ -144,13 +147,20 @@ class RsvpView(PublicView):
 
         with transaction.atomic():
             guest = Guest.objects.select_for_update().get(pk=target_id)
-            if guest.rsvp_status != new_status:
+            old_status = guest.rsvp_status
+            if old_status != new_status:
                 # Cancelling only makes sense for someone who said yes.
                 if new_status == Guest.RsvpStatus.CANCELLED and guest.rsvp_status != Guest.RsvpStatus.ATTENDING:
                     raise InvalidTransition("Only an attending guest can cancel.")
                 guest.rsvp_status = new_status
                 guest.save(update_fields=["rsvp_status"])
                 RsvpResponse.objects.create(guest=guest, status=new_status)
+                detail = f"Status changed from {old_status} to {new_status}"
+                if guest.id != invitation.guest_id:
+                    detail += f" (answered by {invitation.guest.name})"
+                record(invitation.event, "rsvp.changed", kind=AuditLog.ActorKind.GUEST, target_label=guest.name, detail=detail)
+                if new_status != Guest.RsvpStatus.ATTENDING:
+                    release_seats(guest)  # a seat is only for someone who is coming (logged after the answer that caused it)
 
         invitation.guest.refresh_from_db()
         return Response(build_payload(invitation))

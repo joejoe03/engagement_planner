@@ -48,7 +48,7 @@ export function EventLayout() {
         </div>
         <nav className="sidebar__nav" aria-label="Event">
           <NavLink className="sidebar__link" to={paths.event(data.id)} end>
-            Overview
+            Dashboard
           </NavLink>
           <NavLink className="sidebar__link" to={paths.eventGuests(data.id)}>
             Guests
@@ -59,8 +59,14 @@ export function EventLayout() {
           <NavLink className="sidebar__link" to={paths.eventInvitations(data.id)}>
             Invitations
           </NavLink>
+          <NavLink className="sidebar__link" to={paths.eventSeating(data.id)}>
+            Seating plan
+          </NavLink>
           <NavLink className="sidebar__link" to={paths.eventWhatsApp(data.id)}>
             WhatsApp
+          </NavLink>
+          <NavLink className="sidebar__link" to={paths.eventAudit(data.id)}>
+            Audit log
           </NavLink>
           <NavLink className="sidebar__link" to={paths.eventTeam(data.id)}>
             Team

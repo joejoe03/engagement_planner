@@ -8,6 +8,8 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from audit.mixins import AuditedViewSetMixin
+from audit.services import record
 from events.permissions import EventScopedMixin
 from events.viewsets import EventScopedModelViewSet
 
@@ -30,8 +32,11 @@ class CategoryViewSet(EventScopedModelViewSet):
         return GuestCategory.objects.filter(event_id=self.kwargs["event_id"]).order_by("name", "id")
 
 
-class HouseholdViewSet(EventScopedModelViewSet):
+class HouseholdViewSet(AuditedViewSetMixin, EventScopedModelViewSet):
     """/events/{event_id}/households/"""
+
+    audit_type = "household"
+    audit_fields = {"name": "name", "representative_id": "representative"}
 
     def get_serializer_class(self):
         # Detail responses list the members; the list and create responses do not.
@@ -69,7 +74,7 @@ def _choice_param(request, name: str, choices):
     return value
 
 
-class GuestViewSet(EventScopedModelViewSet):
+class GuestViewSet(AuditedViewSetMixin, EventScopedModelViewSet):
     """/events/{event_id}/guests/
 
     Filters: ?search= (name, phone)  ?category=<id>  ?household=<id>
@@ -77,6 +82,15 @@ class GuestViewSet(EventScopedModelViewSet):
     """
 
     serializer_class = GuestSerializer
+    audit_type = "guest"
+    audit_fields = {
+        "name": "name",
+        "phone": "phone number",
+        "age": "age",
+        "affiliation": "side",
+        "category_id": "category",
+        "household_id": "household",
+    }
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["name", "phone"]
     ordering_fields = ["name", "age", "affiliation", "rsvp_status"]
@@ -121,6 +135,14 @@ class GuestImportView(EventScopedMixin, APIView):
                     "errors": result.errors,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+        if result.created and not dry_run:
+            record(
+                self.event,
+                "guest.imported",
+                actor=request.user,
+                target_label="CSV file",
+                detail=f"Imported {result.created} guest{'s' if result.created != 1 else ''}",
             )
         return Response({"created": result.created, "errors": []})
 

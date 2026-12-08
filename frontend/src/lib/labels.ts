@@ -1,4 +1,13 @@
-import type { Affiliation, InvitationStatus, MessageStatus, Role, RsvpStatus, Side } from '@/api/types'
+import type {
+  Affiliation,
+  AuditType,
+  InvitationStatus,
+  MessageStatus,
+  PlanStatus,
+  Role,
+  RsvpStatus,
+  Side,
+} from '@/api/types'
 
 /** Text shown for API enum values. Change wording here, nowhere else. */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -79,4 +88,33 @@ export const SKIP_REASONS: Record<string, string> = {
   no_sender: 'no sender is set for their side (see Team)',
   sender_not_connected: "the sender hasn't connected a WhatsApp number",
   invitation_revoked: 'the link is revoked',
+}
+
+export const AUDIT_TYPE_LABELS: Record<AuditType, string> = {
+  rsvp: 'RSVP',
+  invitation: 'Invitation',
+  seating: 'Seating',
+  whatsapp: 'WhatsApp',
+  guest: 'Guest',
+  team: 'Team',
+}
+export const AUDIT_TYPES: AuditType[] = ['rsvp', 'invitation', 'seating', 'whatsapp', 'guest', 'team']
+export const AUDIT_TYPE_BADGE: Record<AuditType, 'primary' | 'success' | 'warning' | 'danger' | 'muted'> = {
+  rsvp: 'success',
+  invitation: 'primary',
+  seating: 'warning',
+  whatsapp: 'primary',
+  guest: 'muted',
+  team: 'muted',
+}
+
+export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = {
+  DRAFT: 'Draft, not approved',
+  SUBMITTED: 'Waiting for approval',
+  APPROVED: 'Approved',
+}
+export const PLAN_STATUS_BADGE: Record<PlanStatus, 'success' | 'warning' | 'muted'> = {
+  DRAFT: 'warning',
+  SUBMITTED: 'muted',
+  APPROVED: 'success',
 }

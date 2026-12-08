@@ -222,6 +222,103 @@ export interface PublicInvitation {
 
 export type RsvpAnswer = 'ATTENDING' | 'NOT_ATTENDING' | 'CANCELLED'
 
+export type AuditType = 'rsvp' | 'invitation' | 'seating' | 'whatsapp' | 'guest' | 'team'
+export type AuditActorKind = 'USER' | 'GUEST' | 'SYSTEM'
+
+export interface AuditEntry {
+  id: string
+  created_at: string
+  type: AuditType
+  /** "<type>.<what>", e.g. "rsvp.changed". */
+  action: string
+  actor_kind: AuditActorKind
+  /** The admin's name; empty for guests and the system. */
+  actor_name: string
+  detail: string
+  target_label: string
+}
+
+export type AttentionKey = 'failed_messages' | 'over_capacity' | 'unseated_confirmed' | 'unsent_invitations'
+
+export type PlanStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED'
+
+export interface PlanSummary {
+  id: string
+  name: string
+  status: PlanStatus
+  approved_by_name: string
+  approved_at: string | null
+  created_at: string
+}
+
+export interface Dashboard {
+  /** Calendar days to the event in its own timezone. Negative once it has passed. */
+  days_until: number
+  guests: {
+    total: number
+    children: number
+    attending: number
+    pending: number
+    not_attending: number
+    cancelled: number
+  }
+  invitations: { sent: number; viewed: number; unsent_adults: number }
+  sides: { key: 'BRIDE' | 'GROOM' | 'OTHER'; attending: number; total: number }[]
+  seating: {
+    plan: PlanSummary | null
+    confirmed: number
+    seated: number
+    unseated: number
+    over_capacity: number
+  }
+  attention: { key: AttentionKey; count: number }[]
+  activity: AuditEntry[]
+}
+
+export interface SeatingTable {
+  id: string
+  name: string
+  label: string
+  capacity: number
+}
+
+export interface TableInput {
+  name: string
+  label: string
+  capacity: number
+}
+
+export interface PlanListItem {
+  id: string
+  name: string
+  status: PlanStatus
+  seated: number
+  created_at: string
+}
+
+export interface SeatedGuest {
+  id: string
+  name: string
+  is_child: boolean
+  household_id: string | null
+}
+
+export interface UnseatedGuest extends SeatedGuest {
+  household_name: string
+}
+
+export interface BoardTable extends SeatingTable {
+  guests: SeatedGuest[]
+}
+
+/** One plan with everything on it: the whole seating screen's data. */
+export interface SeatingBoard {
+  plan: PlanSummary
+  tables: BoardTable[]
+  unseated: UnseatedGuest[]
+  stats: { confirmed: number; seated: number; unseated: number; over_capacity: number }
+}
+
 /** Every list endpoint is paginated like this. */
 export interface Page<T> {
   count: number
