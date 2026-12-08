@@ -156,4 +156,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Every error becomes {"code", "detail", "fields"?}.
+    "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
+    # Lists return {"count", "next", "previous", "results"}.
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 50,
 }
