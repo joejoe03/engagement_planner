@@ -1,0 +1,74 @@
+/*
+ * DESIGN TOKENS - the only place colours, spacing, radii and fonts are defined.
+ * Values come from the design canvas ("Wedding Platform Design").
+ * When the design changes, start here: every other stylesheet uses these variables.
+ */
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+
+  /* Surfaces and text */
+  --color-bg: #f6f3ec;
+  --color-bg-soft: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #ecece9;
+  --color-border: #e4dfd3;
+  --color-border-strong: #b9c3bd;
+  --color-control-border: #cfc8b8;
+  --color-divider: #efeadf;
+  --color-text: #1f2a26;
+  --color-text-muted: #5b6660;
+
+  /* Brand: deep green with a gold accent */
+  --color-brand-dark: #1e3a32;
+  --color-primary: #2f5d50;
+  --color-primary-hover: #1e3a32;
+  --color-primary-contrast: #ffffff;
+  --color-primary-soft: #f1f6f3;
+  --color-accent: #c9a45c;
+
+  /* Dark sidebar / hero panel */
+  --color-sidebar-bg: #1e3a32;
+  --color-sidebar-text: #c9d6cf;
+  --color-sidebar-active: rgb(255 255 255 / 14%);
+
+  /* Status */
+  --color-danger: #b8453a;
+  --color-danger-hover: #8c2f25;
+  --color-danger-text: #8c2f25;
+  --color-danger-soft: #f6e1de;
+  --color-success: #1e5a42;
+  --color-success-soft: #e0f0e8;
+  --color-warning: #7a5210;
+  --color-warning-soft: #fbf0d9;
+
+  --color-focus: #2563eb;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgb(31 42 38 / 16%);
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1rem;
+  --text-xl: 1.75rem;
+
+  --control-height: 2.75rem; /* 44px: comfortable touch target */
+  --input-height: 3rem; /* 48px */
+
+  --sidebar-width: 14.5rem;
+  --content-max-width: 72rem;
+}
