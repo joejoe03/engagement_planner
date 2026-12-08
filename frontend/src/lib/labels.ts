@@ -97,8 +97,9 @@ export const AUDIT_TYPE_LABELS: Record<AuditType, string> = {
   whatsapp: 'WhatsApp',
   guest: 'Guest',
   team: 'Team',
+  security: 'Security',
 }
-export const AUDIT_TYPES: AuditType[] = ['rsvp', 'invitation', 'seating', 'whatsapp', 'guest', 'team']
+export const AUDIT_TYPES: AuditType[] = ['rsvp', 'invitation', 'seating', 'whatsapp', 'guest', 'team', 'security']
 export const AUDIT_TYPE_BADGE: Record<AuditType, 'primary' | 'success' | 'warning' | 'danger' | 'muted'> = {
   rsvp: 'success',
   invitation: 'primary',
@@ -106,6 +107,7 @@ export const AUDIT_TYPE_BADGE: Record<AuditType, 'primary' | 'success' | 'warnin
   whatsapp: 'primary',
   guest: 'muted',
   team: 'muted',
+  security: 'danger',
 }
 
 export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = {

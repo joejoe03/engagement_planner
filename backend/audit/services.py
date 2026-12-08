@@ -3,7 +3,7 @@
 from .models import AuditLog
 
 # The groups shown in the log's type filter. An action's group is the part before the dot.
-TYPES = ["rsvp", "invitation", "seating", "whatsapp", "guest", "team"]
+TYPES = ["rsvp", "invitation", "seating", "whatsapp", "guest", "team", "security"]
 
 
 def record(event, action, *, actor=None, kind=None, target_label="", target="", detail=""):

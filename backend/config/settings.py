@@ -163,9 +163,14 @@ REST_FRAMEWORK = {
     # Limits per client address. Throttles name their scope; the rate is set here.
     "DEFAULT_THROTTLE_RATES": {
         "invite": "120/min",  # the public invitation pages
+        "login": "20/min",  # sign-in attempts from one address, on top of the per-account lockout
         "whatsapp_connect": "10/hour",  # saving a WhatsApp session key (calls an outside service)
     },
 }
+
+# Sign-in lockout: this many wrong passwords for one username within the window locks it for the window.
+LOGIN_MAX_FAILURES = 5
+LOGIN_LOCKOUT_MINUTES = 15
 
 # The address guests open their invitation on (the frontend). Used to build personal links.
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5173").rstrip("/")

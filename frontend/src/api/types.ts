@@ -222,7 +222,7 @@ export interface PublicInvitation {
 
 export type RsvpAnswer = 'ATTENDING' | 'NOT_ATTENDING' | 'CANCELLED'
 
-export type AuditType = 'rsvp' | 'invitation' | 'seating' | 'whatsapp' | 'guest' | 'team'
+export type AuditType = 'rsvp' | 'invitation' | 'seating' | 'whatsapp' | 'guest' | 'team' | 'security'
 export type AuditActorKind = 'USER' | 'GUEST' | 'SYSTEM'
 
 export interface AuditEntry {

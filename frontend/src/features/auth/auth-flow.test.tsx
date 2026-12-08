@@ -71,6 +71,31 @@ describe('authentication flow', () => {
     expect(screen.getByLabelText('Password')).toHaveValue('')
   })
 
+  it('tells the admin when the account is locked after too many wrong passwords', async () => {
+    stubApi({
+      'GET /api/v1/auth/me/': notAuthenticated,
+      'POST /api/v1/auth/login/': () =>
+        jsonResponse(
+          {
+            code: 'account_locked',
+            detail: 'Too many failed sign-in attempts. Try again in 15 minutes.',
+            retry_after: 900,
+          },
+          429,
+        ),
+    })
+    const user = userEvent.setup()
+    renderApp('/login')
+
+    await user.type(await screen.findByLabelText('Username'), 'omar')
+    await user.type(screen.getByLabelText('Password'), 'right-password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many failed sign-in attempts. Try again in 15 minutes.',
+    )
+  })
+
   it('renders server messages as text, never as HTML', async () => {
     stubApi({
       'GET /api/v1/auth/me/': notAuthenticated,

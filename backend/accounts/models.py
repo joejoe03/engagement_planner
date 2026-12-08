@@ -43,3 +43,17 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.username
+
+
+class FailedLogin(models.Model):
+    """One wrong password. Used to lock an account after too many in a short time.
+
+    Stored per submitted username (lower-case), whether or not that account exists, so the
+    lockout answer never tells a stranger which usernames are real. Holds no passwords.
+    """
+
+    username = models.CharField(max_length=150)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes = [models.Index(fields=["username", "-created_at"])]
