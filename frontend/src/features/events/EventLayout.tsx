@@ -50,6 +50,12 @@ export function EventLayout() {
           <NavLink className="sidebar__link" to={paths.event(data.id)} end>
             Overview
           </NavLink>
+          <NavLink className="sidebar__link" to={paths.eventGuests(data.id)}>
+            Guests
+          </NavLink>
+          <NavLink className="sidebar__link" to={paths.eventHouseholds(data.id)}>
+            Households
+          </NavLink>
           <NavLink className="sidebar__link" to={paths.eventTeam(data.id)}>
             Team
           </NavLink>

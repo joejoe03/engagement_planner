@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from './Button'
+import { Dialog } from './Dialog'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -11,7 +12,7 @@ interface ConfirmDialogProps {
   onClose: () => void
 }
 
-/** Confirmation for destructive actions, built on the native <dialog> element. */
+/** Confirmation for destructive actions. */
 export function ConfirmDialog({
   open,
   title,
@@ -21,33 +22,17 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      if (typeof dialog.showModal === 'function') dialog.showModal()
-      else dialog.setAttribute('open', '')
-    } else if (!open && dialog.open) {
-      dialog.close()
-    }
-  }, [open])
-
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} onCancel={onClose} aria-labelledby="confirm-title">
-      <div className="dialog__body">
-        <h2 id="confirm-title">{title}</h2>
-        <div>{children}</div>
-        <div className="form__actions">
-          <Button variant="danger" onClick={onConfirm} loading={pending}>
-            {confirmLabel}
-          </Button>
-          <Button onClick={onClose} disabled={pending}>
-            Cancel
-          </Button>
-        </div>
+    <Dialog open={open} title={title} onClose={onClose}>
+      <div>{children}</div>
+      <div className="form__actions">
+        <Button variant="danger" onClick={onConfirm} loading={pending}>
+          {confirmLabel}
+        </Button>
+        <Button onClick={onClose} disabled={pending}>
+          Cancel
+        </Button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

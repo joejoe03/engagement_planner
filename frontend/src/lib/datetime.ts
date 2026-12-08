@@ -68,3 +68,12 @@ export function formatEventDateTime(iso: string, timeZone: string): string {
     return iso
   }
 }
+
+/** Just the day, e.g. "20 March 2027", in the event's timezone. */
+export function formatEventDay(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, { timeZone, dateStyle: 'long' }).format(new Date(iso))
+  } catch {
+    return iso
+  }
+}

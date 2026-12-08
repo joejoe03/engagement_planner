@@ -57,6 +57,60 @@ export interface MemberCreateInput {
 
 export type MemberUpdateInput = Partial<Omit<MemberCreateInput, 'username'>>
 
+export type Affiliation = 'BRIDE' | 'GROOM' | 'BOTH' | 'NEUTRAL'
+export type RsvpStatus = 'PENDING' | 'ATTENDING' | 'NOT_ATTENDING' | 'CANCELLED'
+
+export interface Category {
+  id: string
+  name: string
+}
+
+export interface Guest {
+  id: string
+  household_id: string | null
+  category_id: string | null
+  name: string
+  phone: string
+  age: number | null
+  is_child: boolean
+  affiliation: Affiliation
+  rsvp_status: RsvpStatus
+}
+
+/** What the guest form sends. The RSVP status is never set from here. */
+export interface GuestInput {
+  name: string
+  phone: string
+  age: number | null
+  affiliation: Affiliation
+  category_id: string | null
+  household_id: string | null
+}
+
+export interface Household {
+  id: string
+  name: string
+  representative_id: string | null
+  member_count: number
+}
+
+export interface HouseholdMember {
+  id: string
+  name: string
+  age: number | null
+  is_child: boolean
+  rsvp_status: RsvpStatus
+}
+
+export interface HouseholdDetail extends Household {
+  members: HouseholdMember[]
+}
+
+export interface ImportPreview {
+  created: number
+  errors: []
+}
+
 /** Every list endpoint is paginated like this. */
 export interface Page<T> {
   count: number
@@ -65,5 +119,6 @@ export interface Page<T> {
   results: T[]
 }
 
-/** Must match PAGE_SIZE in the backend settings. */
+/** Must match the default page size in the backend (config/pagination.py). */
 export const PAGE_SIZE = 50
+export const MAX_PAGE_SIZE = 100

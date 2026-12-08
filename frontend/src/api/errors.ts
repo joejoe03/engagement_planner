@@ -1,6 +1,13 @@
 /** Field name -> list of messages, as returned in the API's `fields` property. */
 export type FieldErrors = Record<string, string[]>
 
+/** One problem found in a CSV import file. `row` counts the header as row 1. */
+export interface RowError {
+  row: number
+  field: string
+  message: string
+}
+
 /**
  * Every failed API call becomes an ApiError.
  *
@@ -11,13 +18,21 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly fields: FieldErrors
+  readonly rowErrors: RowError[]
 
-  constructor(status: number, code: string, detail: string, fields: FieldErrors = {}) {
+  constructor(
+    status: number,
+    code: string,
+    detail: string,
+    fields: FieldErrors = {},
+    rowErrors: RowError[] = [],
+  ) {
     super(detail)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.fields = fields
+    this.rowErrors = rowErrors
   }
 
   /** First message for one form field, if the server complained about it. */

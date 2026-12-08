@@ -4,12 +4,12 @@ import { logout } from '@/api/auth'
 import { isNotAuthenticated } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { Button } from '@/components/ui'
-import { useCurrentUser } from '@/features/auth/useMe'
+import { useMe } from '@/features/auth/useMe'
 import { paths } from '@/lib/paths'
 
 /** Who is signed in, and the sign-out button. Shown in the top bar and in the sidebar. */
 export function UserMenu() {
-  const user = useCurrentUser()
+  const { data: me } = useMe()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
@@ -23,6 +23,10 @@ export function UserMenu() {
       navigate(paths.login, { replace: true })
     },
   })
+
+  // Signing out clears the cached user a moment before the redirect lands: render nothing meanwhile.
+  if (!me) return null
+  const user = me.user
 
   return (
     <div className="user-menu">

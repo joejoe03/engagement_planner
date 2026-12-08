@@ -5,6 +5,8 @@ import { RequireAuth } from '@/features/auth/RequireAuth'
 import { EventLayout } from '@/features/events/EventLayout'
 import { EventOverviewPage } from '@/features/events/EventOverviewPage'
 import { EventsPage } from '@/features/events/EventsPage'
+import { GuestsPage } from '@/features/guests/GuestsPage'
+import { HouseholdsPage } from '@/features/households/HouseholdsPage'
 import { TeamPage } from '@/features/members/TeamPage'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -22,6 +24,8 @@ export function App() {
         {/* Event pages bring their own sidebar, so no top bar here. */}
         <Route path="events/:eventId" element={<EventLayout />}>
           <Route index element={<EventOverviewPage />} />
+          <Route path="guests" element={<GuestsPage />} />
+          <Route path="households/:householdId?" element={<HouseholdsPage />} />
           <Route path="team" element={<TeamPage />} />
         </Route>
       </Route>

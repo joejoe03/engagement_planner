@@ -1,4 +1,4 @@
-import { ApiError, type FieldErrors } from './errors'
+import { ApiError, type FieldErrors, type RowError } from './errors'
 
 /**
  * The single place that talks to the backend.
@@ -21,6 +21,7 @@ type QueryValue = string | number | undefined
 
 interface RequestOptions {
   method?: Method
+  /** A plain object is sent as JSON; a FormData is sent as a file upload. */
   body?: unknown
   query?: Record<string, QueryValue>
   signal?: AbortSignal
@@ -85,12 +86,27 @@ async function parseJson(response: Response): Promise<unknown> {
   }
 }
 
+function toRowErrors(value: unknown): RowError[] {
+  if (!Array.isArray(value)) return []
+  const result: RowError[] = []
+  for (const item of value) {
+    if (isPlainObject(item) && typeof item.row === 'number' && typeof item.message === 'string') {
+      result.push({
+        row: item.row,
+        field: typeof item.field === 'string' ? item.field : '',
+        message: item.message.slice(0, MAX_DETAIL_LENGTH),
+      })
+    }
+  }
+  return result
+}
+
 function toApiError(status: number, body: unknown): ApiError {
   if (isPlainObject(body)) {
     const code = typeof body.code === 'string' ? body.code : 'error'
     const detail =
       typeof body.detail === 'string' ? body.detail.slice(0, MAX_DETAIL_LENGTH) : 'The request failed.'
-    return new ApiError(status, code, detail, toFieldErrors(body.fields))
+    return new ApiError(status, code, detail, toFieldErrors(body.fields), toRowErrors(body.errors))
   }
   if (status >= 500) {
     return new ApiError(status, 'server_error', 'The server had a problem. Please try again later.')
@@ -102,7 +118,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json' }
 
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const isUpload = options.body instanceof FormData
+  // For uploads the browser sets the Content-Type itself (it must include the boundary).
+  if (options.body !== undefined && !isUpload) headers['Content-Type'] = 'application/json'
   if (!SAFE_METHODS.has(method)) headers['X-CSRFToken'] = await ensureCsrfToken()
 
   let response: Response
@@ -111,7 +129,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       method,
       headers,
       credentials: 'same-origin',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : isUpload
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
       signal: options.signal,
     })
   } catch (error) {
