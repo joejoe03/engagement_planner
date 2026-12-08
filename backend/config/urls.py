@@ -22,4 +22,8 @@ urlpatterns = [
     path('api/v1/auth/', include('accounts.urls')),
     path('api/v1/events/', include('events.urls')),
     path('api/v1/events/', include('guests.urls')),
+    path('api/v1/events/', include('invitations.urls')),
+    path('api/v1/events/', include('messaging.urls')),
+    path('api/v1/whatsapp/', include('messaging.session_urls')),
+    path('api/v1/invite/', include('invitations.public_urls')),
 ]

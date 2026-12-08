@@ -28,6 +28,8 @@ class Invitation(models.Model):
         related_name="sent_invitations",
     )
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    # Goes up when the link is regenerated; part of what the token is derived from.
+    token_version = models.PositiveIntegerField(default=0, editable=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.CREATED)
     sent_at = models.DateTimeField(null=True, blank=True)
     viewed_at = models.DateTimeField(null=True, blank=True)
@@ -40,12 +42,20 @@ class Invitation(models.Model):
     @property
     def token(self) -> str:
         """Rebuild the link token (never stored, only its hash is)."""
-        return build_token(self.id)
+        return build_token(self.id, self.token_version)
 
     def save(self, *args, **kwargs):
         if not self.token_hash:
-            self.token_hash = hash_token(build_token(self.id))
+            self.token_hash = hash_token(self.token)
         super().save(*args, **kwargs)
+
+    def rotate_token(self) -> None:
+        """Give the invitation a brand new link. The old one stops working at once."""
+        self.token_version += 1
+        self.token_hash = hash_token(self.token)
+        self.status = self.Status.CREATED
+        self.sent_at = None
+        self.viewed_at = None
 
     def clean(self):
         if self.guest_id and self.guest.event_id != self.event_id:

@@ -160,4 +160,21 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
     # Lists return {"count", "next", "previous", "results"}.
     "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
+    # Limits per client address. Throttles name their scope; the rate is set here.
+    "DEFAULT_THROTTLE_RATES": {
+        "invite": "120/min",  # the public invitation pages
+        "whatsapp_connect": "10/hour",  # saving a WhatsApp session key (calls an outside service)
+    },
 }
+
+# The address guests open their invitation on (the frontend). Used to build personal links.
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5173").rstrip("/")
+
+# WhatsApp sending through WaSender (https://wasenderapi.com).
+WASENDER_BASE_URL = os.environ.get("WASENDER_BASE_URL", "https://www.wasenderapi.com").rstrip("/")
+# Encrypts the WhatsApp session keys stored in the database. Any long random string.
+# Left empty, a key is derived from SECRET_KEY (fine for development).
+WHATSAPP_ENCRYPTION_KEY = os.environ.get("WHATSAPP_ENCRYPTION_KEY", "")
+# Queued WhatsApp messages are sent by the dev server itself while you develop (DEBUG on). In
+# production run `python manage.py send_messages` as its own service instead (or set this to True).
+WHATSAPP_AUTO_SEND = os.environ.get("WHATSAPP_AUTO_SEND", str(DEBUG)) == "True"
