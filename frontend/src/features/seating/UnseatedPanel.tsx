@@ -7,6 +7,8 @@ interface UnseatedPanelProps {
   guests: UnseatedGuest[]
   confirmed: number
   editable: boolean
+  /** How to seat someone, when it differs from the table cards. */
+  hint?: string
   selected: Selected | null
   /** A seated guest is being dragged: this panel becomes a place to drop them (to take their seat away). */
   draggingSeated: boolean
@@ -21,6 +23,7 @@ export function UnseatedPanel({
   guests,
   confirmed,
   editable,
+  hint = 'Drag a guest onto a table, or select a guest and press “Seat here”.',
   selected,
   draggingSeated,
   withHousehold,
@@ -52,7 +55,7 @@ export function UnseatedPanel({
       </div>
       <p className="note">
         {editable
-          ? 'Drag a guest onto a table, or select a guest and press “Seat here”. Only confirmed guests appear here.'
+          ? `${hint} Only confirmed guests appear here.`
           : 'Only confirmed guests appear here.'}
       </p>
       {editable && (

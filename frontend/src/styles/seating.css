@@ -317,3 +317,121 @@
     break-inside: avoid;
   }
 }
+
+/* 3D seating: guests, picture, chosen table */
+.container:has(.seating3d) {
+  max-width: none;
+}
+
+.seating3d {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 17rem;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.seating3d > .card {
+  max-height: max(30rem, 74vh);
+  overflow-y: auto;
+}
+
+.venue {
+  position: relative;
+  height: max(30rem, 74vh);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #0b1024; /* the night sky of the 3D picture, in both themes */
+}
+
+.venue__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.venue__picture:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.venue__views {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.venue__hint {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 10px;
+  background: rgb(12 22 26 / 82%);
+  color: #fff;
+  font-size: var(--text-sm);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.mode-switch {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.table-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stepper .field__label {
+  flex: 1;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: var(--text-sm);
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 2rem;
+  accent-color: var(--color-primary);
+}
+
+@media (width <= 75rem) {
+  .seating3d {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .venue {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    height: max(22rem, 58vh);
+  }
+}
+
+@media (width <= 40rem) {
+  .seating3d {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seating3d > .card {
+    max-height: 24rem;
+  }
+}

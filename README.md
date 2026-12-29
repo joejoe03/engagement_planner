@@ -1,5 +1,16 @@
 # Engagement Planner
 
+## 3D seating
+
+The **3D seating** page shows the seating plan inside the venue (Tia Vie, Oro Plaza). It uses the same plans, tables
+and seats as the **Seating plan** page. Where tables stand is shared by every plan of an event.
+
+- The venue is drawn in code from drone and satellite pictures: `frontend/src/features/seating3d/scene/venue.ts`.
+  Every event shows this same venue. Sizes are approximate.
+- `scene/venuePlan.ts` holds the measurements of the fixed parts, where tables cannot stand. `backend/seating/layout.py`
+  holds the spots given to new tables: keep the two in step.
+- Guests are seated at a table, not a chair. The server picks a chair for the picture and keeps it.
+
 ## Invitations and WhatsApp
 
 Each adult guest has a personal link (`/invite/<token>`). Opening it never answers for them; they answer

@@ -37,7 +37,8 @@ class TableViewSet(AuditedViewSetMixin, EventScopedModelViewSet):
     audit_type = "seating"
     audit_noun = "Table"
     audit_action_prefix = "seating.table"
-    audit_fields = {"name": "name", "label": "label", "capacity": "capacity"}
+    audit_fields = {"name": "name", "label": "label", "capacity": "capacity", "shape": "shape"}
+    # Moving, turning and resizing in the 3D view is not logged: one rearrangement would bury everything else.
 
     def get_queryset(self):
         # A table id from another event is a 404 because of this filter.
@@ -97,7 +98,7 @@ class PlanListView(PlanMixin, APIView):
             still_confirmed = services.confirmed_guests(self.event).values_list("pk", flat=True)
             copied = SeatAssignment.objects.filter(seating_plan=source, guest_id__in=still_confirmed)
             SeatAssignment.objects.bulk_create(
-                [SeatAssignment(seating_plan=plan, seating_table_id=s.seating_table_id, guest_id=s.guest_id) for s in copied]
+                [SeatAssignment(seating_plan=plan, seating_table_id=s.seating_table_id, guest_id=s.guest_id, chair=s.chair) for s in copied]
             )
             detail = f'Plan created as a copy of "{source.name}"'
         self.log("plan_created", plan, detail)

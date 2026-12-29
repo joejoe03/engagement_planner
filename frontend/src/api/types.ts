@@ -275,7 +275,20 @@ export interface Dashboard {
   activity: AuditEntry[]
 }
 
-export interface SeatingTable {
+export type TableShape = 'ROUND' | 'RECTANGLE' | 'OVAL'
+
+/** Where and how a table stands in the venue: metres from the middle of the garden, and degrees. */
+export interface TableLayout {
+  shape: TableShape
+  x: number
+  z: number
+  rotation: number
+  /** Null = sized to fit its seats. A round table only uses `length` (its diameter). */
+  length: number | null
+  width: number | null
+}
+
+export interface SeatingTable extends TableLayout {
   id: string
   name: string
   label: string
@@ -308,7 +321,8 @@ export interface UnseatedGuest extends SeatedGuest {
 }
 
 export interface BoardTable extends SeatingTable {
-  guests: SeatedGuest[]
+  /** `chair` (from 0) is picked by the server; it only matters for drawing. */
+  guests: (SeatedGuest & { chair: number })[]
 }
 
 /** One plan with everything on it: the whole seating screen's data. */

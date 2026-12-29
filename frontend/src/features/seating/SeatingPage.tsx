@@ -1,30 +1,28 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
-import { queryKeys } from '@/api/queryKeys'
 import {
   createPlan,
   deletePlan,
   deleteTable,
-  getBoard,
-  listPlans,
   planAction,
   planExportUrl,
   renamePlan,
-  seatGuest,
   type PlanAction,
 } from '@/api/seating'
-import type { BoardTable, PlanListItem, SeatingBoard } from '@/api/types'
+import type { BoardTable } from '@/api/types'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, PageHeader, Spinner } from '@/components/ui'
 import { useEvent } from '@/features/events/useEvent'
 import { formatEventDay } from '@/lib/datetime'
 import { PLAN_STATUS_BADGE, PLAN_STATUS_LABELS } from '@/lib/labels'
+import { paths } from '@/lib/paths'
 import { usePageTitle } from '@/lib/usePageTitle'
 import { PlanFormDialog } from './PlanDialogs'
 import { TableCard, type Selected } from './TableCard'
 import { TableDialog } from './TableDialog'
 import { UnseatedPanel } from './UnseatedPanel'
+import { useSeatingPlan } from './useSeatingPlan'
 
 type Dialogs =
   | { kind: 'none' }
@@ -33,11 +31,6 @@ type Dialogs =
   | { kind: 'delete-plan' }
   | { kind: 'table'; table?: BoardTable }
   | { kind: 'delete-table'; table: BoardTable }
-
-/** Which plan to open first: the approved one, else the newest. */
-function defaultPlan(plans: PlanListItem[]): string {
-  return (plans.find((p) => p.status === 'APPROVED') ?? plans[plans.length - 1])?.id ?? ''
-}
 
 const ACTION_LABELS: Record<PlanAction, string> = {
   submit: 'Submit for approval',
@@ -48,8 +41,6 @@ const ACTION_LABELS: Record<PlanAction, string> = {
 export function SeatingPage() {
   usePageTitle('Seating plan')
   const event = useEvent()
-  const queryClient = useQueryClient()
-  const [params, setParams] = useSearchParams()
   const isOwner = event.role === 'OWNER'
   const canEdit = isOwner || event.role === 'EDITOR'
 
@@ -58,42 +49,15 @@ export function SeatingPage() {
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [withHousehold, setWithHousehold] = useState(true)
 
-  const plans = useQuery({ queryKey: queryKeys.seatingPlans(event.id), queryFn: () => listPlans(event.id) })
-  const planList = plans.data?.results ?? []
-  const requested = params.get('plan')
-  const planId = planList.some((p) => p.id === requested) ? (requested as string) : defaultPlan(planList)
-  const boardKey = queryKeys.seatingBoard(event.id, planId)
-  const board = useQuery({ queryKey: boardKey, queryFn: () => getBoard(event.id, planId), enabled: planId !== '' })
-
-  const choosePlan = (id: string) => {
-    setSelected(null)
-    setParams(id ? { plan: id } : {}, { replace: true })
-  }
-  const refreshAll = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.seating(event.id) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard(event.id) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.audit(event.id) }),
-    ])
-  /** After a change to one plan: use the board the server sent back, refresh the numbers elsewhere. */
-  const afterBoardChange = async (data: SeatingBoard) => {
-    queryClient.setQueryData(boardKey, data)
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.seatingPlans(event.id) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard(event.id) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.audit(event.id) }),
-    ])
-  }
-
-  const seat = useMutation({
-    mutationFn: ({ guestId, tableId }: { guestId: string; tableId: string | null }) =>
-      seatGuest(event.id, planId, guestId, tableId, withHousehold),
-    onSuccess: afterBoardChange,
-    onSettled: () => {
+  const { plans, planList, planId, currentPlan, board, choosePlan: openPlan, refreshAll, afterBoardChange, seat } =
+    useSeatingPlan(event.id, withHousehold, () => {
       setSelected(null)
       setDraggingId(null)
-    },
-  })
+    })
+  const choosePlan = (id: string) => {
+    setSelected(null)
+    openPlan(id)
+  }
   const workflow = useMutation({
     mutationFn: (action: PlanAction) => planAction(event.id, planId, action),
     onSuccess: afterBoardChange,
@@ -144,8 +108,6 @@ export function SeatingPage() {
     setDialog({ kind: 'none' })
   }
 
-  const currentPlan = planList.find((p) => p.id === planId)
-
   return (
     <>
       <PageHeader
@@ -156,6 +118,12 @@ export function SeatingPage() {
             {status && <Badge variant={PLAN_STATUS_BADGE[status]}>{PLAN_STATUS_LABELS[status]}</Badge>}
             {planId && (
               <>
+                <Link
+                  className="btn btn--secondary no-print"
+                  to={`${paths.eventSeating3d(event.id)}?plan=${encodeURIComponent(planId)}`}
+                >
+                  View in 3D
+                </Link>
                 <Button className="no-print" onClick={() => window.print()}>
                   Print / PDF
                 </Button>

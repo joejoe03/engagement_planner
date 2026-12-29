@@ -62,6 +62,9 @@ export function EventLayout() {
           <NavLink className="sidebar__link" to={paths.eventSeating(data.id)}>
             Seating plan
           </NavLink>
+          <NavLink className="sidebar__link" to={paths.eventSeating3d(data.id)}>
+            3D seating
+          </NavLink>
           <NavLink className="sidebar__link" to={paths.eventWhatsApp(data.id)}>
             WhatsApp
           </NavLink>

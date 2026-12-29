@@ -15,6 +15,7 @@ from audit.models import AuditLog
 from audit.services import record
 from guests.models import Guest
 
+from . import layout
 from .exceptions import GuestNotConfirmed, PlanLocked, TableFull
 from .models import SeatAssignment, SeatingPlan, SeatingTable
 
@@ -35,22 +36,30 @@ def board(plan: SeatingPlan) -> dict:
     by_table: dict = {}
     seated_ids = set()
     for seat in sorted(seats, key=lambda s: natural_key(s.guest.name)):
-        by_table.setdefault(seat.seating_table_id, []).append(seat.guest)
+        by_table.setdefault(seat.seating_table_id, []).append(seat)
         seated_ids.add(seat.guest_id)
 
     def person(guest):
         return {"id": str(guest.id), "name": guest.name, "is_child": guest.is_child, "household_id": str(guest.household_id) if guest.household_id else None}
 
-    table_rows = [
-        {
+    def table_row(t):
+        seats_here = by_table.get(t.id, [])
+        chairs = layout.resolve_chairs(seats_here, t.capacity)
+        return {
             "id": str(t.id),
             "name": t.name,
             "label": t.label,
             "capacity": t.capacity,
-            "guests": [person(g) for g in by_table.get(t.id, [])],
+            "shape": t.shape,
+            "x": t.x,
+            "z": t.z,
+            "rotation": t.rotation,
+            "length": t.length,
+            "width": t.width,
+            "guests": [{**person(s.guest), "chair": chairs[s.id]} for s in seats_here],
         }
-        for t in sorted(tables, key=lambda t: natural_key(t.name))
-    ]
+
+    table_rows = [table_row(t) for t in sorted(tables, key=lambda t: natural_key(t.name))]
     unseated = [
         {**person(g), "household_name": g.household.name if g.household else ""}
         for g in confirmed_guests(plan.event).exclude(pk__in=seated_ids).select_related("household").order_by("name", "id")
@@ -100,6 +109,17 @@ def current_plan(event):
     return plans.filter(status=SeatingPlan.Status.APPROVED).first() or plans.order_by("-created_at", "-id").first()
 
 
+def settle_chairs(plan: SeatingPlan, table: SeatingTable) -> set[int]:
+    """Write down the chair of everyone at `table`, so later changes do not shuffle them. Returns the used ones."""
+    seats = list(SeatAssignment.objects.filter(seating_plan=plan, seating_table=table))
+    chairs = layout.resolve_chairs(seats, table.capacity)
+    moved = [s for s in seats if s.chair != chairs[s.id]]
+    for seat in moved:
+        seat.chair = chairs[seat.id]
+    SeatAssignment.objects.bulk_update(moved, ["chair"])
+    return set(chairs.values())
+
+
 @transaction.atomic
 def seat_guest(plan: SeatingPlan, guest: Guest, table: SeatingTable | None, with_household: bool, actor) -> None:
     """Seat `guest` at `table` (None = take their seat away). Raises if it is not allowed."""
@@ -117,6 +137,7 @@ def seat_guest(plan: SeatingPlan, guest: Guest, table: SeatingTable | None, with
     if table is None:
         seat = existing.get(guest.id)
         if seat:
+            settle_chairs(plan, seat.seating_table)
             seat.delete()
             log(guest, "unseated", f"Removed from {seat.seating_table.name}")
         return
@@ -134,17 +155,21 @@ def seat_guest(plan: SeatingPlan, guest: Guest, table: SeatingTable | None, with
         free = max(table.capacity - others_at_table, 0)
         raise TableFull(f"{table.name} has {free} free seat{'s' if free != 1 else ''}, but {len(movers)} need{'s' if len(movers) == 1 else ''} one.")
 
+    used = settle_chairs(plan, table)
+    free_chairs = (n for n in range(table.capacity) if n not in used)
     for person in movers:
         seat = existing.get(person.id)
         if seat and seat.seating_table_id == table.id:
             continue
         if seat:
             old = seat.seating_table.name
+            settle_chairs(plan, seat.seating_table)
             seat.seating_table = table
-            seat.save(update_fields=["seating_table"])
+            seat.chair = next(free_chairs)
+            seat.save(update_fields=["seating_table", "chair"])
             log(person, "moved", f"Moved from {old} to {table.name}")
         else:
-            SeatAssignment.objects.create(seating_plan=plan, seating_table=table, guest=person)
+            SeatAssignment.objects.create(seating_plan=plan, seating_table=table, guest=person, chair=next(free_chairs))
             log(person, "seated", f"Seated at {table.name}")
 
 

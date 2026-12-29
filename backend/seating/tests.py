@@ -1,3 +1,6 @@
+from importlib import import_module
+
+from django.apps import apps
 from django.utils import timezone
 
 from audit.models import AuditLog
@@ -6,6 +9,7 @@ from guests.tests import GuestApiTestCase
 from invitations.models import Invitation
 from invitations.tests import InvitationTestCase
 
+from .layout import MAX_X, MAX_Z, SPOTS
 from .models import SeatAssignment, SeatingPlan, SeatingTable
 
 
@@ -301,3 +305,79 @@ class CancellationTests(SeatingTestCase, InvitationTestCase):
         # The log reads cause first: the answer, then the seat it released.
         actions = list(AuditLog.objects.order_by("created_at", "id").values_list("action", flat=True))
         self.assertEqual(actions.index("rsvp.changed") < actions.index("seating.released"), True)
+
+
+class LayoutTests(SeatingTestCase):
+    def add(self, name, **extra):
+        return self.client.post(f"{self.tables_url}/", {"name": name, "capacity": 8, **extra}, format="json")
+
+    def chairs(self, plan):
+        board = self.client.get(f"{self.plans}/{plan.id}/").json()
+        return {g["name"]: g["chair"] for t in board["tables"] for g in t["guests"]}
+
+    def test_new_tables_get_their_own_spot_even_past_the_last_one(self):
+        spots = set()
+        for n in range(len(SPOTS) + 3):
+            row = self.add(f"T{n}").json()
+            self.assertEqual((row["shape"], row["length"]), ("ROUND", None))
+            spots.add((row["x"], row["z"]))
+        self.assertEqual(len(spots), len(SPOTS) + 3)
+        self.assertTrue(all(abs(x) <= MAX_X and abs(z) <= MAX_Z for x, z in spots))
+
+    def test_layout_is_saved_and_shown_on_every_plan(self):
+        url = f"{self.tables_url}/{self.add('T').json()['id']}/"
+        layout = {"shape": "RECTANGLE", "x": -11.5, "z": 4.25, "rotation": 45.0, "length": 3.0, "width": 1.2}
+        self.assertEqual(self.client.patch(url, layout, format="json").status_code, 200)
+        for plan in (self.plan("A"), self.plan("B")):
+            row = self.client.get(f"{self.plans}/{plan.id}/").json()["tables"][0]
+            self.assertEqual({k: row[k] for k in layout}, layout)
+        self.assertEqual(self.client.patch(url, {"length": None}, format="json").json()["length"], None)
+
+    def test_impossible_layouts_are_refused(self):
+        url = f"{self.tables_url}/{self.add('T').json()['id']}/"
+        for bad in ({"x": 100}, {"z": -31}, {"x": "nan"}, {"x": None}, {"rotation": 1000}, {"length": 0}, {"shape": "STAR"}):
+            self.assertEqual(self.client.patch(url, bad, format="json").status_code, 400, bad)
+
+    def test_viewers_and_outsiders_cannot_move_tables(self):
+        url = f"{self.tables_url}/{self.table().id}/"
+        self.client.force_authenticate(self.viewer)
+        self.assertEqual(self.client.patch(url, {"x": 1}, format="json").status_code, 403)
+        self.client.force_authenticate(self.outsider)
+        self.assertEqual(self.client.patch(url, {"x": 1}, format="json").status_code, 404)
+
+    def test_guests_keep_their_chair_when_others_come_and_go(self):
+        plan, table, other = self.plan(), self.table(capacity=3), self.table("Table 2")
+        zoe, mia, adam = self.attending("Zoe"), self.attending("Mia"), self.attending("Adam")
+        self.seat(plan, zoe, table)
+        self.seat(plan, mia, table)
+        self.assertEqual(self.chairs(plan), {"Zoe": 0, "Mia": 1})
+        self.seat(plan, zoe, other)
+        self.assertEqual(self.chairs(plan), {"Zoe": 0, "Mia": 1})
+        self.seat(plan, adam, table)  # takes the chair Zoe left
+        self.assertEqual(self.chairs(plan), {"Zoe": 0, "Mia": 1, "Adam": 0})
+
+    def test_guests_seated_before_chairs_existed_get_one_and_keep_it(self):
+        plan, table = self.plan(), self.table(capacity=4)
+        people = [self.attending(name) for name in ("A", "B", "C")]
+        for person in people:
+            SeatAssignment.objects.create(seating_plan=plan, seating_table=table, guest=person)
+        before = self.chairs(plan)
+        self.assertEqual(sorted(before.values()), [0, 1, 2])
+        self.seat(plan, people[0], None)
+        before.pop("A")
+        self.assertEqual(self.chairs(plan), before)
+
+    def test_a_smaller_table_still_gives_everyone_a_different_chair(self):
+        plan, table = self.plan(), self.table(capacity=4)
+        people = [self.attending(name) for name in ("A", "B", "C", "D")]
+        for person in people:
+            self.seat(plan, person, table)
+        self.seat(plan, people[0], None)
+        self.client.patch(f"{self.tables_url}/{table.id}/", {"capacity": 3}, format="json")
+        self.assertEqual(self.chairs(plan), {"B": 1, "C": 2, "D": 0})
+
+    def test_existing_tables_are_spread_out_by_the_migration(self):
+        for n in range(3):
+            self.table(f"Table {n}")
+        import_module("seating.migrations.0004_place_existing_tables").place_tables(apps, None)
+        self.assertEqual(list(SeatingTable.objects.order_by("name").values_list("x", "z")), SPOTS[:3])

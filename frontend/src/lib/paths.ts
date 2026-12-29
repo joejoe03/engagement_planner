@@ -9,6 +9,7 @@ export const paths = {
   eventInvitations: (eventId: string) => `/events/${encodeURIComponent(eventId)}/invitations`,
   eventWhatsApp: (eventId: string) => `/events/${encodeURIComponent(eventId)}/whatsapp`,
   eventSeating: (eventId: string) => `/events/${encodeURIComponent(eventId)}/seating`,
+  eventSeating3d: (eventId: string) => `/events/${encodeURIComponent(eventId)}/seating-3d`,
   eventAudit: (eventId: string) => `/events/${encodeURIComponent(eventId)}/audit`,
   eventSettings: (eventId: string) => `/events/${encodeURIComponent(eventId)}/settings`,
   eventTeam: (eventId: string) => `/events/${encodeURIComponent(eventId)}/team`,

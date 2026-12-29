@@ -30,6 +30,7 @@ export const queryKeys = {
   seating: (eventId: string) => ['events', eventId, 'seating'] as const,
   seatingTables: (eventId: string) => ['events', eventId, 'seating', 'tables'] as const,
   seatingPlans: (eventId: string) => ['events', eventId, 'seating', 'plans'] as const,
+  seatingBoards: (eventId: string) => ['events', eventId, 'seating', 'board'] as const,
   seatingBoard: (eventId: string, planId: string) => ['events', eventId, 'seating', 'board', planId] as const,
   guestStats: (eventId: string) => ['events', eventId, 'guests', 'stats'] as const,
 }

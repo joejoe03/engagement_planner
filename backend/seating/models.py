@@ -12,12 +12,27 @@ from guests.models import Guest
 class SeatingTable(models.Model):
     """A physical table in the venue. Shared by all seating plans of the event."""
 
+    class Shape(models.TextChoices):
+        ROUND = "ROUND", "Round"
+        RECTANGLE = "RECTANGLE", "Rectangular"
+        OVAL = "OVAL", "Oval"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey("events.Event", on_delete=models.CASCADE, related_name="seating_tables")
     name = models.CharField(max_length=100)
     # Who sits here, in words: "Bride's family", "Colleagues". Only for the planners.
     label = models.CharField(max_length=100, blank=True)
     capacity = models.PositiveSmallIntegerField()
+
+    # Where it stands, in metres from the middle of the garden (see layout.py), and its turn in degrees.
+    # db_default too, so that code from before this feature can still add tables to the same database.
+    shape = models.CharField(max_length=10, choices=Shape.choices, default=Shape.ROUND, db_default=Shape.ROUND)
+    x = models.FloatField(default=0, db_default=0)
+    z = models.FloatField(default=0, db_default=0)
+    rotation = models.FloatField(default=0, db_default=0)
+    # Metres. Empty = sized to fit its seats. A round table only uses `length` (its diameter).
+    length = models.FloatField(null=True, blank=True)
+    width = models.FloatField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -71,6 +86,8 @@ class SeatAssignment(models.Model):
     seating_plan = models.ForeignKey(SeatingPlan, on_delete=models.CASCADE, related_name="assignments")
     seating_table = models.ForeignKey(SeatingTable, on_delete=models.CASCADE, related_name="assignments")
     guest = models.ForeignKey(Guest, on_delete=models.CASCADE, related_name="seat_assignments")
+    # Which chair the guest is shown on, from 0. Picked automatically: read it through layout.resolve_chairs.
+    chair = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [

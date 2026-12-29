@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import type { Page, PlanListItem, SeatingBoard, SeatingTable, TableInput } from './types'
+import type { Page, PlanListItem, SeatingBoard, SeatingTable, TableInput, TableLayout } from './types'
 
 const base = (eventId: string) => `/events/${encodeURIComponent(eventId)}/seating`
 const plan = (eventId: string, planId: string) => `${base(eventId)}/plans/${encodeURIComponent(planId)}/`
@@ -12,7 +12,7 @@ export function createTable(eventId: string, input: TableInput): Promise<Seating
   return apiRequest(`${base(eventId)}/tables/`, { method: 'POST', body: input })
 }
 
-export function updateTable(eventId: string, id: string, input: Partial<TableInput>): Promise<SeatingTable> {
+export function updateTable(eventId: string, id: string, input: Partial<TableInput & TableLayout>): Promise<SeatingTable> {
   return apiRequest(`${base(eventId)}/tables/${encodeURIComponent(id)}/`, { method: 'PATCH', body: input })
 }
 

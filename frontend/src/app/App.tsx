@@ -6,6 +6,7 @@ import { EventLayout } from '@/features/events/EventLayout'
 import { AuditPage } from '@/features/audit/AuditPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { SeatingPage } from '@/features/seating/SeatingPage'
+import { Seating3DPage } from '@/features/seating3d/Seating3DPage'
 import { EventOverviewPage } from '@/features/events/EventOverviewPage'
 import { EventsPage } from '@/features/events/EventsPage'
 import { GuestsPage } from '@/features/guests/GuestsPage'
@@ -42,6 +43,7 @@ export function App() {
           <Route path="guests" element={<GuestsPage />} />
           <Route path="households/:householdId?" element={<HouseholdsPage />} />
           <Route path="seating" element={<SeatingPage />} />
+          <Route path="seating-3d" element={<Seating3DPage />} />
           <Route path="audit" element={<AuditPage />} />
           <Route path="invitations" element={<InvitationsPage />} />
           <Route path="whatsapp" element={<WhatsAppPage />} />
