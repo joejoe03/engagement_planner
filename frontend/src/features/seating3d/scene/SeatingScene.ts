@@ -1,28 +1,38 @@
 import {
   ACESFilmicToneMapping,
-  Color,
   DirectionalLight,
   Fog,
+  HalfFloatType,
   HemisphereLight,
   InstancedMesh,
   Material,
   Mesh,
   MeshBasicMaterial,
+  Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
+  Points,
   Raycaster,
   RingGeometry,
   Scene,
+  Sprite,
   Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { BoardTable } from '@/api/types'
 import { obstacleUnder } from '../tableGeometry'
+import { nightEnvironment } from './environment'
 import { lookOf, TableModel, TableParts } from './tableModel'
+import { GRASS } from './plants'
 import { buildVenue } from './venue'
 import { groundHeight, snapToGround, type Point } from './venuePlan'
 
@@ -49,7 +59,15 @@ const CLICK_SLOP = 5 // pixels a click may wander
 /** The 3D picture. Knows nothing of React or the server: it draws what it is given and reports clicks. */
 export class SeatingScene {
   private readonly renderer: WebGLRenderer
+  /** Adds the glow around lights. Phones and tablets draw straight to the screen instead. */
+  private readonly composer: EffectComposer | null = null
+  private readonly environment: WebGLRenderTarget
   private readonly scene = new Scene()
+  /**
+   * Name tags, drawn last so the glow does not touch them. In the main scene, a second pass without its lights
+   * would make three.js set up every material again on each frame.
+   */
+  private readonly tagScene = new Scene()
   private readonly camera = new PerspectiveCamera(45, 1, 0.3, 400)
   private readonly controls: OrbitControls
   private readonly parts = new TableParts()
@@ -57,7 +75,10 @@ export class SeatingScene {
   private readonly ring: Mesh<RingGeometry, MeshBasicMaterial>
   private readonly raycaster = new Raycaster()
   private readonly resize: ResizeObserver
+  private readonly grass: Object3D | undefined
   private frame = 0
+  private lastFrame = 0
+  private slowFrames = 0
   private flight: { from: Vector3; to: Vector3; fromTarget: Vector3; toTarget: Vector3; start: number } | null = null
   private press: { x: number; y: number; id: number } | null = null
   private drag: { id: string; offset: Vector3; plane: Plane; at: Point; obstacle: string | null } | null = null
@@ -70,10 +91,11 @@ export class SeatingScene {
     private readonly container: HTMLElement,
     private readonly events: SceneEvents,
   ) {
-    this.renderer = new WebGLRenderer({ antialias: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    const rich = !window.matchMedia('(pointer: coarse)').matches
+    this.renderer = new WebGLRenderer({ antialias: !rich })
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     this.renderer.toneMapping = ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.15
+    this.renderer.toneMappingExposure = 1.3
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false // only when something moved
@@ -82,16 +104,21 @@ export class SeatingScene {
     canvas.style.touchAction = 'none'
     container.appendChild(canvas)
 
-    this.scene.background = new Color('#0b1024')
-    this.scene.fog = new Fog('#0b1024', 90, 210)
-    this.scene.add(new HemisphereLight('#b9c4ff', '#4a3b45', 1.5))
-    const moon = new DirectionalLight('#dfe6ff', 1.5)
+    this.renderer.autoClear = false
+    this.scene.fog = new Fog('#17172b', 60, 220)
+    this.environment = nightEnvironment(this.renderer)
+    this.scene.environment = this.environment.texture
+    this.scene.environmentIntensity = 0.55
+    this.scene.add(new HemisphereLight('#aab6f0', '#3a2c36', 0.9))
+    const moon = new DirectionalLight('#ccd8ff', 1.6)
     moon.position.set(-22, 40, 18)
     moon.castShadow = true
     moon.shadow.mapSize.set(2048, 2048)
     Object.assign(moon.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 110 })
     moon.shadow.normalBias = 0.05
-    this.scene.add(moon, buildVenue())
+    moon.shadow.radius = 3
+    this.scene.add(moon, buildVenue(rich))
+    this.grass = this.scene.getObjectByName(GRASS)
 
     this.ring = new Mesh(
       new RingGeometry(0.93, 1, 64).rotateX(-Math.PI / 2),
@@ -115,6 +142,16 @@ export class SeatingScene {
     this.controls.addEventListener('change', this.invalidate)
     this.controls.addEventListener('start', this.stopFlight)
 
+    if (rich) {
+      this.composer = new EffectComposer(
+        this.renderer,
+        new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }),
+      )
+      this.composer.addPass(new RenderPass(this.scene, this.camera))
+      this.composer.addPass(new UnrealBloomPass(new Vector2(1, 1), 0.24, 0.5, 1.15))
+      this.composer.addPass(new OutputPass())
+    }
+
     this.resize = new ResizeObserver(this.fit)
     this.resize.observe(container)
     this.fit()
@@ -136,6 +173,7 @@ export class SeatingScene {
         model.setSelectedGuest(this.selectedGuest)
         this.models.set(table.id, model)
         this.scene.add(model.group)
+        this.tagScene.add(model.tags)
       }
       if (this.drag?.id !== table.id) model.group.position.set(table.x, groundHeight(table), table.z)
       model.group.rotation.y = (table.rotation * Math.PI) / 180
@@ -191,13 +229,16 @@ export class SeatingScene {
     this.parts.dispose()
     this.scene.traverse((object) => {
       if (object instanceof InstancedMesh) object.dispose()
-      if (!(object instanceof Mesh)) return
+      if (!(object instanceof Mesh || object instanceof Sprite || object instanceof Points)) return
       object.geometry.dispose()
       for (const material of [object.material].flat() as Material[]) {
         for (const value of Object.values(material)) if (value instanceof Texture) value.dispose()
         material.dispose()
       }
     })
+    this.composer?.passes.forEach((pass) => pass.dispose())
+    this.composer?.dispose()
+    this.environment.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss() // browsers allow only a few 3D pages at once
     this.renderer.domElement.remove()
@@ -221,11 +262,28 @@ export class SeatingScene {
     }
     this.controls.update() // fires 'change' while still gliding, which asks for the next frame
     for (const model of this.models.values()) {
-      const near =
-        model.table.id === this.selectedTable || this.camera.position.distanceTo(model.group.position) < NAMES_WITHIN
-      for (const name of model.names) name.visible = near
+      const distance = this.camera.position.distanceTo(model.group.position)
+      model.setDistance(distance, model.table.id === this.selectedTable || distance < NAMES_WITHIN)
     }
-    this.renderer.render(this.scene, this.camera)
+    if (this.grass) this.grass.visible = this.camera.position.y < 16
+    this.keepSmooth(now)
+    this.renderer.clear()
+    if (this.composer) this.composer.render()
+    else this.renderer.render(this.scene, this.camera)
+    this.renderer.render(this.tagScene, this.camera)
+  }
+
+  /** On a device that cannot keep up, trade some sharpness for smooth movement. */
+  private keepSmooth(now: number) {
+    const took = now - this.lastFrame
+    this.lastFrame = now
+    if (took > 250) this.slowFrames = 0 // a pause between two movements, not a slow frame
+    else this.slowFrames = Math.max(0, this.slowFrames + (took > 45 ? 1 : -1))
+    const ratio = this.renderer.getPixelRatio()
+    if (this.slowFrames < 15 || ratio <= 0.8) return
+    this.slowFrames = 0
+    this.renderer.setPixelRatio(Math.max(0.8, ratio * 0.8))
+    this.fit()
   }
 
   private readonly fit = () => {
@@ -234,6 +292,8 @@ export class SeatingScene {
     this.camera.aspect = clientWidth / clientHeight
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(clientWidth, clientHeight)
+    this.composer?.setPixelRatio(this.renderer.getPixelRatio())
+    this.composer?.setSize(clientWidth, clientHeight)
     this.invalidate()
   }
 
