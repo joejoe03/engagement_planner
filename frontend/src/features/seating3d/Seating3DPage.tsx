@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { errorMessage } from '@/api/errors'
+import { errorMessage, isApiError } from '@/api/errors'
 import { deleteTable } from '@/api/seating'
 import type { BoardTable } from '@/api/types'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, PageHeader, Spinner } from '@/components/ui'
@@ -64,6 +64,8 @@ export function Seating3DPage() {
   const tables = useMemo(() => withDrafts(savedTables, drafts), [savedTables, drafts])
   const table = tables.find((t) => t.id === tableId)
   const error = seat.error ?? removeTable.error ?? layout.error
+  // "3 guests are already seated here in one of the plans" says more than the general message.
+  const errorText = (isApiError(error) && error.fieldError('capacity')) || errorMessage(error)
 
   const seatAt = (guestId: string, target: string | null) => {
     removeTable.reset()
@@ -82,7 +84,8 @@ export function Seating3DPage() {
 
   const clickTable = (id: string) => {
     chooseTable(id)
-    if (editable && !arranging && selected) seatAt(selected.id, id)
+    const alreadyThere = tables.find((t) => t.id === id)?.guests.some((g) => g.id === selected?.id)
+    if (editable && !arranging && selected && !alreadyThere) seatAt(selected.id, id)
   }
   const clickGuest = (guestId: string, at: string) => {
     const guest = tables.find((t) => t.id === at)?.guests.find((g) => g.id === guestId)
@@ -116,7 +119,7 @@ export function Seating3DPage() {
       {plans.isPending && <Spinner />}
       {plans.isError && <Alert>{errorMessage(plans.error)}</Alert>}
       {board.isError && <Alert>{errorMessage(board.error)}</Alert>}
-      {error != null && <Alert>{errorMessage(error)}</Alert>}
+      {error != null && <Alert>{errorText}</Alert>}
 
       {plans.data && planList.length === 0 && (
         <EmptyState>

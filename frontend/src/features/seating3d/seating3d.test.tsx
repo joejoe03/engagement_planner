@@ -91,6 +91,24 @@ describe('3D seating page', () => {
     await waitFor(() => expect(sent(calls, 'POST')).toMatchObject([{ guest_id: 'g1', table_id: null }]))
   })
 
+  it('does nothing when the selected guest already sits at the clicked table', async () => {
+    const calls = await open()
+    act(() => picture.onGuest('g1', 't1'))
+    act(() => picture.onTable('t1'))
+    act(() => picture.onTable('t2')) // proves clicks still work: only this one is sent
+    await waitFor(() => expect(sent(calls, 'POST')).toMatchObject([{ guest_id: 'g1', table_id: 't2' }]))
+  })
+
+  it('says why the seats cannot be reduced', async () => {
+    const user = userEvent.setup()
+    const reason = '6 guests are already seated here in one of the plans. Move them first.'
+    await open({ patch: () => json({ code: 'validation_error', detail: 'Invalid input.', fields: { capacity: [reason] } }, 400) })
+    act(() => picture.onTable('t1'))
+    await user.click(screen.getByRole('button', { name: 'One seat fewer' }))
+    expect(await screen.findByText(reason)).toBeInTheDocument()
+    expect(picture.tables[0]?.capacity).toBe(8)
+  })
+
   it('shows layout changes at once and saves them together', async () => {
     const user = userEvent.setup()
     const calls = await open({ patch: () => json({ ...board().tables[0], x: 9, capacity: 9 }) })

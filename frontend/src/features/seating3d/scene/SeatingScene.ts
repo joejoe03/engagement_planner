@@ -311,6 +311,7 @@ export class SeatingScene {
   private readonly onPointerDown = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) {
       this.press = null
+      this.cancelDrag() // a second finger means pinching, not moving a table
       return
     }
     this.press = { x: event.clientX, y: event.clientY, id: event.pointerId }
